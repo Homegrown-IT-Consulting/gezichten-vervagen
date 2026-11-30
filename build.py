@@ -282,7 +282,7 @@ def main():
         "id": "./", "name": "Gezichten Vervagen", "short_name": "Vervagen", "lang": "nl",
         "description": "Vervaag gezichten op foto's, volledig offline in je eigen browser.",
         "start_url": "./", "scope": "./", "display": "standalone",
-        "background_color": "#0b1120", "theme_color": "#0d1424",
+        "background_color": "#f4f7fb", "theme_color": "#ffffff",
         "icons": [
             {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
             {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

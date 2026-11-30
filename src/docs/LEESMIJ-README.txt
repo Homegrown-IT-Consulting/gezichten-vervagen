@@ -3,7 +3,7 @@ Gezichten Vervagen  v{{VERSION}}  ({{DATE}})
 Nederlands below / English below the Dutch part.
 
 WAT IS DIT?
-Een tool om gezichten op (school)foto's te vervagen. De tool zoekt alle
+Een tool om gezichten op foto's te vervagen. De tool zoekt alle
 gezichten op; jij klikt aan wie niet herkenbaar mag zijn. Alles gebeurt in je
 eigen browser: er wordt niets geüpload en er is geen account nodig.
 
@@ -60,7 +60,7 @@ Homegrown IT Consulting
 ENGLISH
 
 WHAT IS THIS?
-A tool to blur faces in (school) photos. It finds all faces; you click the ones
+A tool to blur faces in photos. It finds all faces; you click the ones
 that must not be recognisable. Everything happens in your own browser: nothing
 is uploaded and no account is needed.
 

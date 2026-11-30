@@ -42,6 +42,6 @@ Tick per platform: **W** = Windows, **M** = macOS, **L** = Linux. Put an issue n
 
 ## C. Realistic trial (with consent)
 
-- [ ] A real school-event set (50–200 photos) on a typical school laptop: time the detection and note the GPU/CPU line in the footer.
+- [ ] A real event set (50–200 photos) on a typical office laptop: time the detection and note the GPU/CPU line in the footer.
 - [ ] A non-technical staff member completes load → review → export without help. Note where they hesitate.
 - [ ] Count missed faces and false positives per 100 photos; note sideways/occluded cases.

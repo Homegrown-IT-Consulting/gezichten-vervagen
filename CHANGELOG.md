@@ -3,6 +3,20 @@
 Format: one block per version, newest first. `build.py` reads the top block for the
 download page and uses its date as the (reproducible) timestamp of the release ZIP.
 
+## 0.2.0 — 2026-11-30
+
+### nl
+- Lichte weergave: nieuw kleurenschema met betere leesbaarheid.
+- Nu ook in het Duits (NL, EN en DE); standaardtaal blijft Nederlands.
+- Algemeen inzetbaar: teksten niet langer gericht op schoolfoto's, maar op alle foto's met herkenbare personen (evenementen, vastgoed, zorg, bedrijf, vereniging).
+- Emoji-pictogrammen vervangen door vectoriconen; kopbalk past nu ook op smalle schermen.
+
+### en
+- Light theme: new colour scheme with better legibility.
+- Now also in German (NL, EN and DE); Dutch stays the default language.
+- General use: wording no longer aimed at school photos, but at any photos with recognisable people (events, real estate, care, business, clubs).
+- Emoji icons replaced by vector icons; the top bar now also fits narrow screens.
+
 ## 0.1.0 — 2026-11-03
 
 ### nl
