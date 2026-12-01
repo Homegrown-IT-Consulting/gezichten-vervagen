@@ -8,36 +8,43 @@
      Filled in by build.py; the same policy applies to the hosted and the portable copy. -->
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0d1424">
-<!-- Gezichten Vervagen — Copyright (c) 2026 Homegrown IT Consulting — Licensed under the EUPL (EUPL-1.2).
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<!-- Blur Faces — Copyright (c) 2026 Homegrown IT Consulting — Licensed under the EUPL (EUPL-1.2).
      Source: https://github.com/homegrown-it-consulting/gezichten-vervagen — third-party licences: THIRD-PARTY-NOTICES.txt -->
-<title>Gezichten Vervagen</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1424'/%3E%3Cg fill='%2306b6d4'%3E%3Crect x='8' y='8' width='5' height='5'/%3E%3Crect x='19' y='8' width='5' height='5' opacity='.6'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' opacity='.8'/%3E%3Crect x='8' y='19' width='5' height='5' opacity='.5'/%3E%3Crect x='19' y='19' width='5' height='5'/%3E%3C/g%3E%3C/svg%3E">
+<title>Blur Faces</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffffff' stroke='%23cbd5e1'/%3E%3Cg fill='%230891b2'%3E%3Crect x='8' y='8' width='5' height='5'/%3E%3Crect x='19' y='8' width='5' height='5' opacity='.6'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' opacity='.8'/%3E%3Crect x='8' y='19' width='5' height='5' opacity='.5'/%3E%3Crect x='19' y='19' width='5' height='5'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* ============================================================
-   Gezichten Vervagen — offline face blur review tool
+   Blur Faces — offline face blur review tool
    Detection only (SSD MobileNet v1 via face-api, MIT).
    No recognition model is bundled; nothing leaves the browser.
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg: #0b1120;
-  --bg2: #0d1424;
-  --surface: #111a2e;
-  --surface2: #16213a;
-  --border: rgba(59,130,246,.16);
-  --border2: rgba(6,182,212,.32);
-  --text: #e5e9f2;
-  --sub: #8b95a9;
-  --dim: #5b6477;
-  --accent: #06b6d4;
-  --accent2: #3b82f6;
-  --blur: #f43f5e;          /* "wordt vervaagd" */
-  --blur-bg: rgba(244,63,94,.14);
-  --ok: #10b981;
-  --warn: #f59e0b;
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --bg2: #ffffff;
+  --surface: #ffffff;
+  --surface2: #eef2f8;
+  --border: rgba(15,23,42,.13);
+  --border2: rgba(8,145,178,.45);
+  --text: #0f172a;
+  --sub: #3f4d63;
+  --dim: #55647a;
+  --accent: #0e7490;        /* text / outlines on light surfaces (AA contrast) */
+  --accent-fill: #0891b2;   /* fills, gradients */
+  --accent2: #2563eb;
+  --accent-soft: rgba(8,145,178,.09);
+  --accent-soft2: rgba(8,145,178,.15);
+  --blur: #e11d48;          /* "wordt vervaagd" */
+  --blur-bg: rgba(225,29,72,.12);
+  --ok: #047857;
+  --warn: #b45309;
+  --warn-text: #7c4a03;
   --radius: 10px;
   --thumb: 112px;
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px -6px rgba(15,23,42,.12);
   --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, monospace;
 }
 html, body { height: 100%; }
@@ -49,8 +56,8 @@ body {
 body::before {
   content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    linear-gradient(rgba(59,130,246,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59,130,246,.035) 1px, transparent 1px);
+    linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -62,11 +69,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: relative; z-index: 10; flex-shrink: 0;
   display: flex; align-items: center; gap: 1.25rem;
   height: 56px; padding: 0 1.25rem;
-  background: rgba(13,20,36,.92); border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,.92); border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-.brand svg { width: 26px; height: 26px; filter: drop-shadow(0 0 10px rgba(6,182,212,.35)); }
+.brand svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 3px rgba(8,145,178,.3)); }
 .brand small { display: block; font-weight: 500; font-size: .68rem; color: var(--sub); letter-spacing: .04em; }
 .steps { display: flex; gap: .25rem; margin-left: .75rem; }
 .step-btn {
@@ -76,7 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .step-btn .n { font-family: var(--mono); font-size: .7rem; color: var(--dim); }
 .step-btn:hover:not(:disabled) { color: var(--text); }
-.step-btn.active { color: var(--text); border-color: var(--border2); background: rgba(6,182,212,.08); }
+.step-btn.active { color: var(--text); border-color: var(--border2); background: var(--accent-soft); }
 .step-btn.active .n { color: var(--accent); }
 .step-btn:disabled { opacity: .35; cursor: not-allowed; }
 .stats { margin-left: auto; display: flex; gap: 1.1rem; font-family: var(--mono); font-size: .74rem; color: var(--sub); white-space: nowrap; }
@@ -84,11 +91,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stats .s-blur b { color: var(--blur); }
 .lang { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
 .lang button { background: none; border: none; padding: .3rem .55rem; font-size: .72rem; font-weight: 700; color: var(--dim); }
-.lang button[aria-pressed="true"] { background: rgba(6,182,212,.14); color: var(--accent); }
+.lang button[aria-pressed="true"] { background: var(--accent-soft2); color: var(--accent); }
 
 /* ---------- progress strip ---------- */
 .progress { position: relative; z-index: 9; height: 3px; background: transparent; flex-shrink: 0; }
-.progress .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .3s; }
+.progress .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent-fill)); transition: width .3s; }
 
 /* ---------- main ---------- */
 main { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -103,26 +110,27 @@ h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.02em; line-height:
 .lead { color: var(--sub); max-width: 640px; margin-bottom: 1.8rem; }
 .drop-zone {
   position: relative; border: 1.5px dashed var(--border2); border-radius: 14px;
-  background: rgba(17,26,46,.7); padding: 2.4rem 1.5rem; text-align: center;
+  background: var(--surface); padding: 2.4rem 1.5rem; text-align: center;
   transition: border-color .2s, background .2s;
 }
-.drop-zone.drag-over { border-color: var(--accent); background: rgba(6,182,212,.07); }
-.drop-zone .icon { font-size: 2rem; margin-bottom: .4rem; }
+.drop-zone.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+.drop-zone .icon { width: 44px; height: 44px; margin: 0 auto .6rem; color: var(--accent); }
+.drop-zone .icon svg, .info-card h3 svg { width: 100%; height: 100%; display: block; }
 .drop-zone p { color: var(--sub); margin-bottom: 1.1rem; }
 .drop-zone .btns { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
   padding: .55rem 1rem; border-radius: 8px; font-size: .84rem; font-weight: 600;
-  border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   transition: border-color .15s, background .15s, opacity .15s;
 }
 .btn:hover:not(:disabled) { border-color: var(--border2); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); border-color: transparent; color: #fff; }
+.btn.primary { background: linear-gradient(135deg, var(--accent2), var(--accent-fill)); border-color: transparent; color: #fff; }
 .btn.primary:hover:not(:disabled) { opacity: .92; }
-.btn.danger { border-color: rgba(244,63,94,.35); color: #fda4af; }
+.btn.danger { border-color: rgba(225,29,72,.35); color: #be123c; }
 .btn.sm { padding: .32rem .65rem; font-size: .76rem; }
-.btn.ghost { background: none; }
+.btn.ghost { background: none; box-shadow: none; }
 .model-status { margin-top: 1rem; font-family: var(--mono); font-size: .74rem; color: var(--sub); display: flex; align-items: center; gap: .5rem; justify-content: center; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
 .dot.ok { background: var(--ok); }
@@ -131,37 +139,38 @@ h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.02em; line-height:
 @keyframes pulse { 50% { opacity: .3; } }
 
 .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.8rem; }
-.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.15rem; }
+.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.15rem; box-shadow: var(--shadow); }
 .info-card h3 { font-size: .9rem; margin-bottom: .35rem; display: flex; gap: .5rem; align-items: center; }
+.info-card h3 svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--accent); }
 .info-card p { color: var(--sub); font-size: .82rem; }
 .settings-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.6rem; }
 .field label { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin-bottom: .35rem; }
 .field .hint { font-size: .74rem; color: var(--dim); margin-top: .3rem; }
 select, input[type=range] { width: 100%; }
 select {
-  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: .5rem .6rem; font: inherit; font-size: .84rem;
 }
-input[type=range] { accent-color: var(--accent); }
+input[type=range] { accent-color: var(--accent-fill); }
 .legal {
   margin-top: 1.6rem; padding: .9rem 1.1rem; border-radius: var(--radius);
-  border: 1px solid rgba(245,158,11,.28); background: rgba(245,158,11,.06);
-  color: #fcd9a0; font-size: .8rem;
+  border: 1px solid rgba(180,83,9,.3); background: rgba(245,158,11,.1);
+  color: var(--warn-text); font-size: .8rem;
 }
-.legal b { color: #fde7c2; }
+.legal b { color: #5c3602; }
 
 /* ---------- 02 review ---------- */
 #screen-review { flex-direction: column; }
 .toolbar {
   flex-shrink: 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
-  padding: .6rem 1.25rem; border-bottom: 1px solid var(--border); background: rgba(13,20,36,.6);
+  padding: .6rem 1.25rem; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.75);
 }
 .seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .seg button { background: none; border: none; padding: .38rem .75rem; font-size: .78rem; font-weight: 600; color: var(--sub); }
-.seg button[aria-pressed="true"] { background: rgba(6,182,212,.13); color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft2); color: var(--text); }
 .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
 .chip { border: 1px solid var(--border); background: none; border-radius: 999px; padding: .22rem .7rem; font-size: .74rem; color: var(--sub); }
-.chip[aria-pressed="true"] { border-color: var(--border2); color: var(--accent); background: rgba(6,182,212,.08); }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft2); font-weight: 700; }
 .toolbar .spacer { flex: 1; }
 .size-ctl { display: flex; align-items: center; gap: .45rem; color: var(--dim); font-size: .74rem; }
 .size-ctl input { width: 110px; }
@@ -190,17 +199,17 @@ input[type=range] { accent-color: var(--accent); }
 .face:active { transform: scale(.97); }
 .face .tag {
   position: absolute; left: 5px; top: 5px; font-family: var(--mono); font-size: .6rem; font-weight: 700;
-  padding: .05rem .35rem; border-radius: 4px; background: rgba(11,17,32,.78); color: var(--sub);
+  padding: .05rem .35rem; border-radius: 4px; background: rgba(255,255,255,.88); color: var(--sub); box-shadow: 0 1px 2px rgba(15,23,42,.15);
 }
-.face .tag.low { color: var(--warn); }
+.face .tag.low { color: var(--warn); font-weight: 800; }
 .face .veil { position: absolute; inset: 0; display: none; align-items: flex-end; justify-content: center; padding-bottom: 6px;
-  background: linear-gradient(180deg, transparent 45%, rgba(244,63,94,.55)); }
+  background: linear-gradient(180deg, transparent 45%, rgba(225,29,72,.7)); }
 .face .veil span { font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
 .face.is-blur { border-color: var(--blur); }
-.face.is-blur img { filter: saturate(.6) brightness(.85); }
+.face.is-blur img { filter: saturate(.6) brightness(.9); }
 .face.is-blur .veil { display: flex; }
 .face.pulse-hl { animation: hl 1.2s ease 2; }
-@keyframes hl { 50% { box-shadow: 0 0 0 4px rgba(6,182,212,.6); } }
+@keyframes hl { 50% { box-shadow: 0 0 0 4px rgba(8,145,178,.55); } }
 .sec-placeholder { font-size: .76rem; color: var(--dim); font-family: var(--mono); padding: .3rem 0; }
 #view-grid.f-blur .face:not(.is-blur),
 #view-grid.f-open .face.is-blur,
@@ -215,9 +224,9 @@ input[type=range] { accent-color: var(--accent); }
 .strip-item { position: relative; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: var(--surface); padding: 0; aspect-ratio: 3/2; flex-shrink: 0; }
 .strip-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .strip-item.active { border-color: var(--accent); }
-.strip-item .badge { position: absolute; right: 4px; bottom: 4px; font-family: var(--mono); font-size: .62rem; font-weight: 700; padding: 0 .32rem; border-radius: 4px; background: rgba(11,17,32,.82); color: var(--sub); }
+.strip-item .badge { position: absolute; right: 4px; bottom: 4px; font-family: var(--mono); font-size: .62rem; font-weight: 700; padding: 0 .32rem; border-radius: 4px; background: rgba(255,255,255,.9); color: var(--sub); box-shadow: 0 1px 2px rgba(15,23,42,.15); }
 .strip-item .badge.b { background: var(--blur); color: #fff; }
-.strip-item .st { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: var(--sub); background: rgba(11,17,32,.6); }
+.strip-item .st { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .68rem; color: var(--sub); background: rgba(255,255,255,.7); }
 .stage-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .stage-bar { display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .stage-bar .title { font-family: var(--mono); font-size: .78rem; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
@@ -227,28 +236,28 @@ input[type=range] { accent-color: var(--accent); }
 .photo-wrap img { max-width: 100%; max-height: calc(100vh - 190px); display: block; border-radius: 4px; pointer-events: none; }
 .box {
   position: absolute; border: 2px solid var(--accent); border-radius: 50% / 46%;
-  background: rgba(6,182,212,.06); cursor: pointer; transition: background .12s;
+  background: rgba(8,145,178,.08); cursor: pointer; transition: background .12s;
 }
-.box:hover { background: rgba(6,182,212,.18); }
+.box:hover { background: rgba(8,145,178,.2); }
 .box.is-manual { border-style: dashed; }
 .box.is-blur { border-color: var(--blur); background: var(--blur-bg); }
-.box.is-blur:hover { background: rgba(244,63,94,.25); }
-.box.hl { box-shadow: 0 0 0 3px rgba(255,255,255,.75); }
-.box.sel { box-shadow: 0 0 0 2px rgba(255,255,255,.55); }
+.box.is-blur:hover { background: rgba(225,29,72,.26); }
+.box.hl { box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 0 0 4px rgba(15,23,42,.35); }
+.box.sel { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 0 3px rgba(15,23,42,.3); }
 /* × sits on the TOP-CENTRE of the ellipse: that point is inside the rounded
    hit area, so moving the pointer onto it never "leaves" the box (a corner
    position fell in the transparent rounded-off corner and lost the hover). */
 .box .x {
   position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-  width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
-  background: #1f2a44; color: var(--text); font-size: 13px; line-height: 20px; padding: 0;
+  width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(15,23,42,.25);
+  background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.3); font-size: 13px; line-height: 20px; padding: 0;
   display: none; z-index: 2;
 }
 .box:hover .x, .box.sel .x { display: block; }
 .box .x:hover { background: var(--blur); color: #fff; }
 /* touch screens: a slightly bigger target, shown on the tapped (selected) box */
 @media (pointer: coarse) { .box .x { width: 30px; height: 30px; top: -16px; line-height: 28px; font-size: 16px; } }
-.draft { position: absolute; border: 2px dashed #fff; border-radius: 50% / 46%; pointer-events: none; background: rgba(255,255,255,.08); }
+.draft { position: absolute; border: 2px dashed #fff; border-radius: 50% / 46%; pointer-events: none; background: rgba(255,255,255,.12); outline: 1px solid rgba(15,23,42,.45); }
 .photo-wrap.preview { cursor: default; }
 .photo-wrap.preview .box { display: none; }
 .stage-msg { color: var(--sub); font-family: var(--mono); font-size: .8rem; }
@@ -256,7 +265,7 @@ input[type=range] { accent-color: var(--accent); }
 /* ---------- 03 export ---------- */
 #screen-export { overflow-y: auto; justify-content: center; }
 .export-wrap { width: 100%; max-width: 980px; padding: 2.5rem 1.5rem 3rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; box-shadow: var(--shadow); }
 .panel + .panel { margin-top: 1rem; }
 .panel h2 { font-size: 1rem; margin-bottom: .9rem; }
 .form-title { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 1.1rem 0 .6rem; display: flex; align-items: center; gap: .4rem; }
@@ -265,9 +274,9 @@ input[type=range] { accent-color: var(--accent); }
 .radio-row { display: flex; gap: .4rem; flex-wrap: wrap; }
 .radio-row label { flex: 1; min-width: 90px; border: 1px solid var(--border); border-radius: 8px; padding: .5rem .6rem; cursor: pointer; font-size: .8rem; text-align: center; }
 .radio-row input { display: none; }
-.radio-row label:has(input:checked) { border-color: var(--border2); background: rgba(6,182,212,.09); color: var(--accent); }
+.radio-row label:has(input:checked) { border-color: var(--border2); background: var(--accent-soft2); color: var(--accent); font-weight: 700; }
 .check { display: flex; gap: .55rem; align-items: flex-start; font-size: .82rem; color: var(--sub); margin-top: .7rem; cursor: pointer; }
-.check input { margin-top: .2rem; accent-color: var(--accent); }
+.check input { margin-top: .2rem; accent-color: var(--accent-fill); }
 .summary { font-family: var(--mono); font-size: .78rem; color: var(--sub); line-height: 1.8; }
 .summary b { color: var(--text); }
 .export-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.1rem; }
@@ -275,12 +284,12 @@ input[type=range] { accent-color: var(--accent); }
   display: flex; align-items: center; gap: .5rem; margin-top: 1rem;
   padding: .55rem .8rem; border-radius: 8px; font-size: .78rem; border: 1px solid var(--border); color: var(--dim);
 }
-.status-bar.working { color: var(--warn); border-color: rgba(245,158,11,.3); }
-.status-bar.success { color: var(--ok); border-color: rgba(16,185,129,.3); }
-.status-bar.error   { color: var(--blur); border-color: rgba(244,63,94,.3); }
+.status-bar.working { color: var(--warn); border-color: rgba(180,83,9,.35); }
+.status-bar.success { color: var(--ok); border-color: rgba(4,120,87,.35); }
+.status-bar.error   { color: #be123c; border-color: rgba(225,29,72,.35); }
 .status-bar .dot { background: currentColor; }
 .status-bar.working .dot { animation: pulse 1s infinite; }
-.preview-box { background: #000; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+.preview-box { background: #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 200px; }
 .preview-box canvas { max-width: 100%; display: block; }
 .preview-note { font-size: .74rem; color: var(--dim); margin-top: .5rem; }
 .warn-list { margin-top: .6rem; font-size: .78rem; color: var(--warn); }
@@ -288,11 +297,11 @@ input[type=range] { accent-color: var(--accent); }
 /* ---------- notices ---------- */
 .notice {
   margin-top: 1rem; padding: .8rem 1rem; border-radius: var(--radius); font-size: .8rem;
-  border: 1px solid var(--border2); background: rgba(6,182,212,.06); color: #a5e9f5;
+  border: 1px solid var(--border2); background: var(--accent-soft); color: #0b4f63;
 }
-.notice b { color: #d5f6fc; }
-.notice.warn { border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.06); color: #fcd9a0; }
-.notice.warn b { color: #fde7c2; }
+.notice b { color: #083a4a; }
+.notice.warn { border-color: rgba(180,83,9,.3); background: rgba(245,158,11,.1); color: var(--warn-text); }
+.notice.warn b { color: #5c3602; }
 footer a { color: var(--sub); text-decoration: none; }
 footer a:hover { color: var(--accent); }
 #btn-install { white-space: nowrap; }
@@ -300,21 +309,31 @@ footer a:hover { color: var(--accent); }
 /* ---------- toasts ---------- */
 #toasts { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 99; pointer-events: none; }
 .toast { padding: .6rem 1rem; border-radius: 9px; font-size: .8rem; font-weight: 600; color: #fff; max-width: 360px; pointer-events: auto;
-  box-shadow: 0 6px 24px rgba(0,0,0,.45); animation: tin .22s ease; }
-.toast.ok { background: rgba(16,185,129,.92); }
-.toast.err { background: rgba(244,63,94,.92); }
-.toast.info { background: rgba(6,182,212,.92); }
+  box-shadow: 0 6px 24px rgba(15,23,42,.25); animation: tin .22s ease; }
+.toast.ok { background: #047857; }
+.toast.err { background: #be123c; }
+.toast.info { background: #0e7490; }
 .toast.out { animation: tout .22s ease forwards; }
 @keyframes tin { from { opacity: 0; transform: translateX(14px); } }
 @keyframes tout { to { opacity: 0; transform: translateX(14px); } }
 
-footer { position: relative; z-index: 1; flex-shrink: 0; padding: .35rem 1.25rem; font-size: .68rem; color: var(--dim); border-top: 1px solid var(--border); display: flex; gap: 1rem; }
+footer { position: relative; z-index: 1; flex-shrink: 0; padding: .4rem 1.25rem; font-size: .72rem; color: var(--dim); border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 1rem; }
 footer .r { margin-left: auto; }
 
 @media (max-width: 900px) {
   .cards3, .settings-row, .export-wrap { grid-template-columns: 1fr; }
   .stats { display: none; }
   .strip { width: 110px; }
+  .brand small { display: none; }
+  .topbar { gap: .6rem; padding: 0 .75rem; }
+  .steps { margin-left: 0; }
+  .step-btn { padding: .4rem .5rem; }
+}
+@media (max-width: 640px) {
+  .step-btn .n { display: none; }
+  .brand > div > span { font-size: .85rem; }
+  .load-wrap, .export-wrap { padding: 1.5rem 1rem 2rem; }
+  .toolbar { padding: .5rem .75rem; }
 }
 </style>
 </head>
@@ -322,8 +341,8 @@ footer .r { margin-left: auto; }
 
 <header class="topbar">
   <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><g fill="#06b6d4"><rect x="8" y="8" width="5" height="5"/><rect x="19" y="8" width="5" height="5" opacity=".6"/><rect x="13.5" y="13.5" width="5" height="5" opacity=".8"/><rect x="8" y="19" width="5" height="5" opacity=".5"/><rect x="19" y="19" width="5" height="5"/></g></svg>
-    <div><span data-i18n="app_name">Gezichten Vervagen</span><small data-i18n="app_sub">offline · niets verlaat deze computer</small></div>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ecfeff" stroke="#a5d8e4"/><g fill="#0891b2"><rect x="8" y="8" width="5" height="5"/><rect x="19" y="8" width="5" height="5" opacity=".6"/><rect x="13.5" y="13.5" width="5" height="5" opacity=".8"/><rect x="8" y="19" width="5" height="5" opacity=".5"/><rect x="19" y="19" width="5" height="5"/></g></svg>
+    <div><span data-i18n="app_name">Blur Faces</span><small data-i18n="app_sub">offline · niets verlaat deze computer</small></div>
   </div>
   <nav class="steps" role="tablist">
     <button class="step-btn active" data-step="load"><span class="n">01</span><span data-i18n="step_load">Laden</span></button>
@@ -336,9 +355,10 @@ footer .r { margin-left: auto; }
     <span class="s-blur"><b id="st-blur">0</b> <span data-i18n="st_blur">vervaagd</span></span>
   </div>
   <button class="btn sm hidden" id="btn-install" data-i18n="btn_install">Installeren als app</button>
-  <div class="lang" role="group" aria-label="Taal / Language">
+  <div class="lang" role="group" aria-label="Taal / Language / Sprache">
     <button data-lang="nl" aria-pressed="true">NL</button>
     <button data-lang="en" aria-pressed="false">EN</button>
+    <button data-lang="de" aria-pressed="false">DE</button>
   </div>
 </header>
 <div class="progress"><div class="bar" id="progress-bar"></div></div>
@@ -349,10 +369,10 @@ footer .r { margin-left: auto; }
     <div class="load-wrap">
       <div class="eyebrow" data-i18n="load_eyebrow">01 — Foto's laden</div>
       <h1 data-i18n="load_title">Vervaag de juiste gezichten, zonder elke foto te bewerken.</h1>
-      <p class="lead" data-i18n="load_lead">Sleep de foto's van een evenement hierheen. De tool zoekt alle gezichten op; jij klikt de kinderen aan die niet herkenbaar mogen zijn. Daarna exporteer je een schone set, klaar om te publiceren.</p>
+      <p class="lead" data-i18n="load_lead">Sleep de foto's van een evenement, project of publicatie hierheen. De tool zoekt alle gezichten op; jij klikt aan wie niet herkenbaar mag zijn. Daarna exporteer je een schone set, klaar om te delen of te publiceren.</p>
 
       <div class="drop-zone" id="drop-zone">
-        <div class="icon">🖼️</div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></div>
         <p data-i18n="drop_text">Sleep een map of losse foto's hierheen (JPG, PNG, WebP)</p>
         <div class="btns">
           <button class="btn primary" id="btn-pick-files" disabled data-i18n="btn_pick_files">Foto's kiezen</button>
@@ -373,7 +393,7 @@ footer .r { margin-left: auto; }
           <label for="set-quality" data-i18n="set_quality">Grondigheid</label>
           <select id="set-quality">
             <option value="fast" data-i18n="q_fast">Snel — portretten, kleine groepen</option>
-            <option value="normal" selected data-i18n="q_normal">Normaal — klassenfoto's, evenementen</option>
+            <option value="normal" selected data-i18n="q_normal">Normaal — groepsfoto's, evenementen</option>
             <option value="thorough" data-i18n="q_thorough">Grondig — grote groepen, verre gezichten</option>
           </select>
           <div class="hint" data-i18n="set_quality_hint">Grondiger vindt kleinere gezichten, maar duurt langer.</div>
@@ -394,13 +414,13 @@ footer .r { margin-left: auto; }
       </div>
 
       <div class="cards3">
-        <div class="info-card"><h3>🔒 <span data-i18n="i1_t">Alles blijft lokaal</span></h3><p data-i18n="i1_p">Foto's worden in deze browser verwerkt. Er is geen server en geen upload; de tool werkt ook zonder internet.</p></div>
-        <div class="info-card"><h3>🙈 <span data-i18n="i2_t">Detectie, geen herkenning</span></h3><p data-i18n="i2_p">De tool vindt waar gezichten staan, maar weet niet wíe dat is. Een mens beslist welk gezicht vervaagd wordt.</p></div>
-        <div class="info-card"><h3>🧹 <span data-i18n="i3_t">Schone export</span></h3><p data-i18n="i3_p">Geëxporteerde foto's krijgen een onomkeerbaar mozaïek en verliezen hun metadata, zoals GPS-locatie en cameragegevens.</p></div>
+        <div class="info-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> <span data-i18n="i1_t">Alles blijft lokaal</span></h3><p data-i18n="i1_p">Foto's worden in deze browser verwerkt. Er is geen server en geen upload; de tool werkt ook zonder internet.</p></div>
+        <div class="info-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0112 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2.1-2.7 3.3M6.5 7.6C4.5 9 3.2 10.9 2.5 12c1 1.8 4.5 6 9.5 6 1.5 0 2.8-.4 4-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg> <span data-i18n="i2_t">Detectie, geen herkenning</span></h3><p data-i18n="i2_p">De tool vindt waar gezichten staan, maar weet niet wíe dat is. Een mens beslist welk gezicht vervaagd wordt.</p></div>
+        <div class="info-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> <span data-i18n="i3_t">Schone export</span></h3><p data-i18n="i3_p">Geëxporteerde foto's krijgen een onomkeerbaar mozaïek en verliezen hun metadata, zoals GPS-locatie en cameragegevens.</p></div>
       </div>
 
       <div class="legal" data-i18n-html="legal">
-        <b>Let op:</b> deze tool vervangt geen toestemmingsbeleid. Controleer altijd het eindresultaat, en houd de lijst van kinderen zonder fototoestemming buiten deze tool (bijvoorbeeld in je leerlingadministratie).
+        <b>Let op:</b> deze tool vervangt geen toestemmings- of privacybeleid (AVG). Controleer altijd het eindresultaat, en houd de lijst van personen zonder toestemming buiten deze tool (bijvoorbeeld in je eigen administratie).
       </div>
     </div>
   </section>
@@ -422,7 +442,7 @@ footer .r { margin-left: auto; }
       <span class="spacer"></span>
       <span class="hint-line" id="hint-grid" data-i18n-html="hint_grid">Klik op een gezicht om het te vervagen.</span>
       <span class="hint-line hidden" id="hint-photo" data-i18n-html="hint_photo">Klik = vervagen · × of <kbd>Del</kbd> = kader weg · sleep = gemist gezicht toevoegen · <kbd>←</kbd><kbd>→</kbd> foto · <kbd>V</kbd> voorbeeld</span>
-      <label class="size-ctl" id="size-ctl"><span>⊟</span><input type="range" id="thumb-size" min="72" max="200" value="112"><span>⊞</span></label>
+      <label class="size-ctl" id="size-ctl"><span aria-hidden="true">▫</span><input type="range" id="thumb-size" min="72" max="200" value="112" aria-label="Thumbnail size"><span aria-hidden="true">▣</span></label>
       <button class="btn sm primary" id="btn-to-export" data-i18n="btn_to_export">Naar exporteren →</button>
     </div>
 
@@ -539,17 +559,17 @@ const CONFIG = {
    ============================================================ */
 const I18N = {
   nl: {
-    app_name: 'Gezichten Vervagen', app_sub: 'offline · niets verlaat deze computer',
+    app_name: 'Blur Faces', app_sub: 'offline · niets verlaat deze computer',
     step_load: 'Laden', step_review: 'Beoordelen', step_export: 'Exporteren',
     st_photos: "foto's", st_faces: 'gezichten', st_blur: 'vervaagd',
     load_eyebrow: "01 — Foto's laden",
     load_title: 'Vervaag de juiste gezichten, zonder elke foto te bewerken.',
-    load_lead: "Sleep de foto's van een evenement hierheen. De tool zoekt alle gezichten op; jij klikt de kinderen aan die niet herkenbaar mogen zijn. Daarna exporteer je een schone set, klaar om te publiceren.",
+    load_lead: "Sleep de foto's van een evenement, project of publicatie hierheen. De tool zoekt alle gezichten op; jij klikt aan wie niet herkenbaar mag zijn. Daarna exporteer je een schone set, klaar om te delen of te publiceren.",
     drop_text: "Sleep een map of losse foto's hierheen (JPG, PNG, WebP)",
     btn_pick_files: "Foto's kiezen", btn_pick_dir: 'Map kiezen', btn_open_session: 'Sessie openen…',
     model_loading: 'Detectiemodel laden…', model_ready: 'Detectiemodel klaar', model_err: 'Detectiemodel kon niet laden',
     set_quality: 'Grondigheid',
-    q_fast: 'Snel — portretten, kleine groepen', q_normal: "Normaal — klassenfoto's, evenementen", q_thorough: 'Grondig — grote groepen, verre gezichten',
+    q_fast: 'Snel — portretten, kleine groepen', q_normal: "Normaal — groepsfoto's, evenementen", q_thorough: 'Grondig — grote groepen, verre gezichten',
     set_quality_hint: 'Grondiger vindt kleinere gezichten, maar duurt langer.',
     set_default: 'Nieuw gevonden gezichten',
     d_keep: 'Zichtbaar laten — ik kies wie vervaagd wordt', d_blur: 'Vervagen — ik kies wie zichtbaar mag zijn',
@@ -558,7 +578,7 @@ const I18N = {
     i1_t: 'Alles blijft lokaal', i1_p: "Foto's worden in deze browser verwerkt. Er is geen server en geen upload; de tool werkt ook zonder internet.",
     i2_t: 'Detectie, geen herkenning', i2_p: 'De tool vindt waar gezichten staan, maar weet niet wíe dat is. Een mens beslist welk gezicht vervaagd wordt.',
     i3_t: 'Schone export', i3_p: "Geëxporteerde foto's krijgen een onomkeerbaar mozaïek en verliezen hun metadata, zoals GPS-locatie en cameragegevens.",
-    legal: '<b>Let op:</b> deze tool vervangt geen toestemmingsbeleid. Controleer altijd het eindresultaat, en houd de lijst van kinderen zonder fototoestemming buiten deze tool (bijvoorbeeld in je leerlingadministratie).',
+    legal: '<b>Let op:</b> deze tool vervangt geen toestemmings- of privacybeleid (AVG). Controleer altijd het eindresultaat, en houd de lijst van personen zonder toestemming buiten deze tool (bijvoorbeeld in je eigen administratie).',
     v_grid: 'Gezichtenraster', v_photo: 'Per foto',
     f_all: 'Alle', f_blur: 'Vervaagd', f_open: 'Zichtbaar', f_low: 'Twijfelgevallen', f_manual: 'Handmatig',
     hint_grid: 'Klik op een gezicht om het te vervagen.',
@@ -605,19 +625,20 @@ const I18N = {
     about: 'Over deze tool ↗', version: v => `versie ${v}`,
     ex_done_zip_parts: (n, k) => `${n} foto's gedownload in ${k} ZIP-bestanden`,
     zip_base: 'vervaagd', zip_part: 'deel',
+    brand: 'Homegrown IT Consulting · Lokaal geworteld · Zelf in beheer · Digitaal vrij',
   },
   en: {
-    app_name: 'Face Blur Review', app_sub: 'offline · nothing leaves this computer',
+    app_name: 'Blur Faces', app_sub: 'offline · nothing leaves this computer',
     step_load: 'Load', step_review: 'Review', step_export: 'Export',
     st_photos: 'photos', st_faces: 'faces', st_blur: 'blurred',
     load_eyebrow: '01 — Load photos',
     load_title: 'Blur the right faces without editing every photo.',
-    load_lead: 'Drop the photos of an event here. The tool finds all faces; you click the children who must not be recognisable. Then export a clean set, ready to publish.',
+    load_lead: 'Drop the photos of an event, project or publication here. The tool finds all faces; you click the people who must not be recognisable. Then export a clean set, ready to share or publish.',
     drop_text: 'Drop a folder or individual photos here (JPG, PNG, WebP)',
     btn_pick_files: 'Choose photos', btn_pick_dir: 'Choose folder', btn_open_session: 'Open session…',
     model_loading: 'Loading detection model…', model_ready: 'Detection model ready', model_err: 'Detection model failed to load',
     set_quality: 'Thoroughness',
-    q_fast: 'Fast — portraits, small groups', q_normal: 'Normal — class photos, events', q_thorough: 'Thorough — large groups, distant faces',
+    q_fast: 'Fast — portraits, small groups', q_normal: 'Normal — group photos, events', q_thorough: 'Thorough — large groups, distant faces',
     set_quality_hint: 'More thorough finds smaller faces but takes longer.',
     set_default: 'Newly found faces',
     d_keep: 'Keep visible — I pick who gets blurred', d_blur: 'Blur — I pick who may be visible',
@@ -626,7 +647,7 @@ const I18N = {
     i1_t: 'Everything stays local', i1_p: 'Photos are processed in this browser. No server, no upload; it works without internet.',
     i2_t: 'Detection, not recognition', i2_p: 'The tool finds where faces are but has no idea who they are. A person decides which face gets blurred.',
     i3_t: 'Clean export', i3_p: 'Exported photos get an irreversible mosaic and lose their metadata, such as GPS location and camera details.',
-    legal: '<b>Note:</b> this tool does not replace a consent policy. Always check the result, and keep the list of children without photo consent outside this tool (e.g. in the student administration).',
+    legal: '<b>Note:</b> this tool does not replace a consent or privacy policy (GDPR). Always check the result, and keep the list of people without consent outside this tool (e.g. in your own administration).',
     v_grid: 'Face grid', v_photo: 'Per photo',
     f_all: 'All', f_blur: 'Blurred', f_open: 'Visible', f_low: 'Uncertain', f_manual: 'Manual',
     hint_grid: 'Click a face to blur it.',
@@ -639,7 +660,7 @@ const I18N = {
     sec_blurred: n => `${n} blurred`,
     sec_none: 'No faces found. Check the photo in "Per photo" and drag a box by hand if someone was missed.',
     sec_wait: 'Queued…', sec_busy: 'Finding faces…', sec_err: 'Could not open this photo (unsupported format?)',
-    tag_manual: 'HAND', veil: 'blurred',
+    tag_manual: 'MANUAL', veil: 'blurred',
     empty: 'No photos loaded yet.',
     ex_title: 'Export', ex_effect: 'Effect', m_mosaic: 'Mosaic', m_solid: 'Solid', m_blur: 'Blur',
     ex_strength: 'Strength', ex_pad: 'Margin around face', ex_which: 'Which photos',
@@ -673,6 +694,76 @@ const I18N = {
     about: 'About this tool ↗', version: v => `version ${v}`,
     ex_done_zip_parts: (n, k) => `${n} photos downloaded in ${k} ZIP files`,
     zip_base: 'blurred', zip_part: 'part',
+    brand: 'Homegrown IT Consulting · Locally rooted · In your own hands · Digitally free',
+  },
+  de: {
+    app_name: 'Blur Faces', app_sub: 'offline · nichts verlässt diesen Computer',
+    step_load: 'Laden', step_review: 'Prüfen', step_export: 'Exportieren',
+    st_photos: 'Fotos', st_faces: 'Gesichter', st_blur: 'verpixelt',
+    load_eyebrow: '01 — Fotos laden',
+    load_title: 'Verpixeln Sie die richtigen Gesichter, ohne jedes Foto einzeln zu bearbeiten.',
+    load_lead: 'Ziehen Sie die Fotos einer Veranstaltung, eines Projekts oder einer Veröffentlichung hierher. Das Tool findet alle Gesichter; Sie klicken an, wer nicht erkennbar sein darf. Anschließend exportieren Sie einen sauberen Satz, bereit zum Teilen oder Veröffentlichen.',
+    drop_text: 'Ordner oder einzelne Fotos hierher ziehen (JPG, PNG, WebP)',
+    btn_pick_files: 'Fotos wählen', btn_pick_dir: 'Ordner wählen', btn_open_session: 'Sitzung öffnen…',
+    model_loading: 'Erkennungsmodell wird geladen…', model_ready: 'Erkennungsmodell bereit', model_err: 'Erkennungsmodell konnte nicht geladen werden',
+    set_quality: 'Gründlichkeit',
+    q_fast: 'Schnell — Porträts, kleine Gruppen', q_normal: 'Normal — Gruppenfotos, Veranstaltungen', q_thorough: 'Gründlich — große Gruppen, weit entfernte Gesichter',
+    set_quality_hint: 'Gründlicher findet kleinere Gesichter, dauert aber länger.',
+    set_default: 'Neu gefundene Gesichter',
+    d_keep: 'Sichtbar lassen — ich wähle, wer verpixelt wird', d_blur: 'Verpixeln — ich wähle, wer sichtbar bleiben darf',
+    set_default_hint: 'Wählen Sie, was die wenigsten Klicks kostet.',
+    set_score: 'Empfindlichkeit', set_score_hint: 'Niedriger = mehr Gesichter gefunden (auch mehr Fehltreffer).',
+    i1_t: 'Alles bleibt lokal', i1_p: 'Fotos werden in diesem Browser verarbeitet. Es gibt keinen Server und keinen Upload; das Tool funktioniert auch ohne Internet.',
+    i2_t: 'Erkennung, keine Identifizierung', i2_p: 'Das Tool findet, wo Gesichter sind, weiß aber nicht, wer es ist. Ein Mensch entscheidet, welches Gesicht verpixelt wird.',
+    i3_t: 'Sauberer Export', i3_p: 'Exportierte Fotos erhalten ein nicht umkehrbares Mosaik und verlieren ihre Metadaten, etwa GPS-Standort und Kameradaten.',
+    legal: '<b>Hinweis:</b> Dieses Tool ersetzt kein Einwilligungs- oder Datenschutzkonzept (DSGVO). Prüfen Sie das Ergebnis immer, und führen Sie die Liste der Personen ohne Einwilligung außerhalb dieses Tools (z. B. in Ihrer eigenen Verwaltung).',
+    v_grid: 'Gesichterraster', v_photo: 'Pro Foto',
+    f_all: 'Alle', f_blur: 'Verpixelt', f_open: 'Sichtbar', f_low: 'Unsichere', f_manual: 'Manuell',
+    hint_grid: 'Klicken Sie auf ein Gesicht, um es zu verpixeln.',
+    hint_photo: 'Klick = verpixeln · × oder <kbd>Entf</kbd> = Rahmen löschen · ziehen = übersehenes Gesicht ergänzen · <kbd>←</kbd><kbd>→</kbd> Foto · <kbd>V</kbd> Vorschau',
+    btn_to_export: 'Weiter zum Export →',
+    btn_all_blur: 'Alle verpixeln', btn_none_blur: 'Keine verpixeln', btn_preview: 'Vorschau zeigen', btn_preview_off: 'Rahmen zeigen',
+    no_photo: 'Kein Foto ausgewählt',
+    open_photo: 'Foto öffnen ↗',
+    sec_faces: n => `${n} ${n === 1 ? 'Gesicht' : 'Gesichter'}`,
+    sec_blurred: n => `${n} verpixelt`,
+    sec_none: 'Keine Gesichter gefunden. Prüfen Sie das Foto unter „Pro Foto“ und ziehen Sie von Hand einen Rahmen auf, falls jemand übersehen wurde.',
+    sec_wait: 'In der Warteschlange…', sec_busy: 'Gesichter werden gesucht…', sec_err: 'Dieses Foto konnte nicht geöffnet werden (Format nicht unterstützt?)',
+    tag_manual: 'MANUELL', veil: 'verpixelt',
+    empty: 'Noch keine Fotos geladen.',
+    ex_title: 'Exportieren', ex_effect: 'Effekt', m_mosaic: 'Mosaik', m_solid: 'Fläche', m_blur: 'Weichzeichner',
+    ex_strength: 'Stärke', ex_pad: 'Rand um das Gesicht', ex_which: 'Welche Fotos',
+    ex_all: 'Alle Fotos exportieren, auch ohne Verpixelung (damit Sie einen vollständigen Satz haben)',
+    ex_quality: 'JPEG-Qualität', ex_summary: 'Übersicht',
+    sum: (p, f, pb) => `<b>${p}</b> Fotos im Export<br><b>${f}</b> Gesichter werden verpixelt<br><b>${pb}</b> Fotos mit Verpixelung`,
+    warn_pending: n => `⚠ ${n} Foto(s) werden noch verarbeitet. Warten Sie, bis die Erkennung fertig ist.`,
+    warn_err: n => `⚠ ${n} Foto(s) konnten nicht geöffnet werden und werden übersprungen.`,
+    warn_blur_mode: '⚠ Weichzeichnen ist schwächer als Mosaik oder eine Fläche. Verwenden Sie für Veröffentlichungen eines der beiden.',
+    btn_export_dir: 'In Ordner speichern…', btn_export_zip: 'Als ZIP herunterladen',
+    ex_ready: 'Bereit zum Export', ex_busy: (i, n) => `Exportiere… ${i}/${n}`,
+    ex_done_dir: (n, d) => `${n} Fotos im Ordner „${d}“ gespeichert`, ex_done_zip: n => `${n} Fotos als ZIP heruntergeladen`,
+    ex_fail: 'Export fehlgeschlagen: ',
+    ses_title: 'Später weitermachen?', ses_text: 'Speichern Sie eine Sitzungsdatei mit allen Auswahlen. Sie enthält nur Dateinamen und Koordinaten, keine Bilder. Öffnen Sie sie später zusammen mit denselben Fotos.',
+    btn_save_session: 'Sitzung speichern',
+    pv_title: 'Vorschau', pv_none: 'Noch keine verpixelten Gesichter', pv_note: 'Vorschau auf verkleinertem Foto. Der Export verwendet die volle Auflösung.', btn_pv_next: 'Nächstes verpixeltes Foto',
+    t_added: n => `${n} Foto(s) hinzugefügt`, t_dupes: n => `${n} doppelte(s) Foto(s) übersprungen`,
+    t_noimg: 'Keine brauchbaren Fotos gefunden (JPG, PNG oder WebP)',
+    t_session_loaded: n => `Sitzung geladen: Auswahl für ${n} Foto(s) wiederhergestellt`,
+    t_session_pending: 'Sitzung geladen. Laden Sie jetzt dieselben Fotos, um die Auswahl wiederherzustellen.',
+    t_session_bad: 'Keine gültige Sitzungsdatei', t_saved: 'Sitzung gespeichert',
+    t_detect_done: n => `Fertig: ${n} Gesichter gefunden`,
+    t_small_box: 'Rahmen zu klein; ziehen Sie einen größeren Rahmen auf',
+    backend: b => `Berechnung über ${b === 'webgl' ? 'GPU (WebGL)' : 'CPU (langsam)'}`,
+    unsaved: 'Sie haben Auswahlen, die noch nicht exportiert oder gespeichert wurden.',
+    strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
+    of: 'von', prev: 'Zurück', next: 'Weiter',
+    notice_browser: mb => `<b>Dieser Browser kann nicht „In Ordner speichern“.</b> Das Tool funktioniert trotzdem; Ihr Export kommt als ZIP-Download (große Sätze in Teilen von max. ${mb} MB). Am besten verwenden Sie Chrome oder Edge.`,
+    notice_cpu: '<b>Keine Grafikbeschleunigung verfügbar.</b> Die Gesichtssuche funktioniert, dauert aber deutlich länger. Aktivieren Sie die Hardwarebeschleunigung in den Browsereinstellungen oder probieren Sie Chrome oder Edge.',
+    btn_install: 'Als App installieren', t_installed: 'Als App installiert',
+    about: 'Über dieses Tool ↗', version: v => `Version ${v}`,
+    ex_done_zip_parts: (n, k) => `${n} Fotos in ${k} ZIP-Dateien heruntergeladen`,
+    zip_base: 'verpixelt', zip_part: 'teil',
+    brand: 'Homegrown IT Consulting · Lokal verwurzelt · In eigener Hand · Digital frei',
   },
 };
 let lang = 'nl';
@@ -688,6 +779,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $('#notice-browser').innerHTML = t('notice_browser', Math.round(CONFIG.zipPartBytes / 1048576));
   $('#foot-version').textContent = t('version', CONFIG.version);
+  $('#foot-brand').textContent = t('brand');
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   updateModelStatus();
   updatePreviewBtn();
@@ -941,7 +1033,7 @@ async function cropThumb(src, W, H, f) {
   const cx = (f.x + f.w / 2) * W, cy = (f.y + f.h / 2) * H;
   const S = CONFIG.thumbSize;
   const c = getCanvas('thumb', S, S);
-  c.ctx.fillStyle = '#111a2e'; c.ctx.fillRect(0, 0, S, S);
+  c.ctx.fillStyle = '#e2e8f0'; c.ctx.fillRect(0, 0, S, S);
   c.ctx.imageSmoothingQuality = 'high';
   c.ctx.drawImage(src, cx - side / 2, cy - side / 2, side, side, 0, 0, S, S);
   return blobUrlFromCanvas(c.canvas, 'image/jpeg', 0.85);
@@ -1026,7 +1118,7 @@ function sectionInner(p) {
 }
 function renderGrid() {
   const g = $('#view-grid');
-  if (!state.photos.length) { g.innerHTML = `<div class="empty"><div class="big">🖼️</div>${t('empty')}</div>`; return; }
+  if (!state.photos.length) { g.innerHTML = `<div class="empty"><div class="big" style="width:40px;height:40px;margin:0 auto .6rem;color:var(--dim)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></div>${t('empty')}</div>`; return; }
   g.innerHTML = state.photos.map(p => `<section class="sec" id="sec-${p.id}">${sectionInner(p)}</section>`).join('');
   applyFilterVisibility();
 }

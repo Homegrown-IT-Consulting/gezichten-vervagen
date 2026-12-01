@@ -1,6 +1,6 @@
-# Gezichten Vervagen (Face Blur Review)
+# Blur Faces
 
-Offline tool that finds faces in photos so a person can choose which to blur before publishing.
+Offline tool that finds faces in photos so a person can choose which to blur before sharing or publishing (events, real estate, care, business, clubs, schools: any photo with recognisable people). UI languages: NL (default), EN, DE.
 It does detection only (no recognition), runs entirely in the browser, and has a built-in
 Content-Security-Policy that blocks all outgoing traffic.
 
@@ -33,5 +33,5 @@ python3 tests/test_release.py           # needs Python Playwright + Chromium; CA
 Licence: **EUPL-1.2** (`LICENSE`); © 2026 Homegrown IT Consulting. Third-party components keep their own
 licences: see `vendor/face-api/SOURCES.md` and the generated `THIRD-PARTY-NOTICES.txt`.
 
-Status: **v0.1.0, test version.** See `docs/DEPLOY.md` §0 for what to settle before public release
+Status: **v0.2.0, test version.** See `docs/DEPLOY.md` §0 for what to settle before public release
 (address, licence, model licence check, manual tests).

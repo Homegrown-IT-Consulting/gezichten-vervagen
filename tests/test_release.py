@@ -17,11 +17,13 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DIST, SITE = ROOT / "dist", ROOT / "dist/site"
-DATA = ROOT / "tests/data"
+DATA = pathlib.Path(os.environ.get("GV_TEST_DATA", ROOT / "tests/data"))   # the real photo set is kept out of the repo
 CADDY = os.environ.get("CADDY", str(ROOT.parent / "tools/caddy"))
 SHOTS = pathlib.Path(os.environ.get("SHOTS", DIST / "test-screenshots"))
 QUICK = "--quick" in sys.argv
 ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+# optional: run against a specific Chromium build (e.g. when the Playwright-managed one is not installed)
+EXE = {"executable_path": os.environ["GV_CHROMIUM"]} if os.environ.get("GV_CHROMIUM") else {}
 EXPECT = {"sample1.jpg": 3, "sample5.jpg": 5, "sample6.jpg": 4, "groep_klein.jpg": (80, 95), "gedraaid.jpg": 0}
 
 results = []
@@ -77,13 +79,13 @@ def test_portable(p):
         z.extractall(tmp)
     folder = next(tmp.iterdir())
     names = sorted(f.name for f in folder.iterdir())
-    check("release ZIP contents", names == ["LEESMIJ-README.txt", "LICENSE.txt", "SHA256SUMS.txt", "THIRD-PARTY-NOTICES.txt", "gezichten-vervagen.html"], ", ".join(names))
-    html = folder / "gezichten-vervagen.html"
+    check("release ZIP contents", names == ["LEESMIJ-README.txt", "LICENSE.txt", "SHA256SUMS.txt", "THIRD-PARTY-NOTICES.txt", "blur-faces.html"], ", ".join(names))
+    html = folder / "blur-faces.html"
     inner = (folder / "SHA256SUMS.txt").read_text().split()[0]
     check("HTML in ZIP matches its SHA256SUMS", sha(html.read_bytes()) == inner)
     check("HTML in ZIP == hosted app/index.html", html.read_bytes() == (SITE / "app/index.html").read_bytes())
 
-    b = p.chromium.launch(args=ARGS)
+    b = p.chromium.launch(args=ARGS, **EXE)
     ctx = b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
     ctx.add_init_script(CSP_HOOK)
     pg = ctx.new_page()
@@ -91,7 +93,7 @@ def test_portable(p):
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(html.as_uri())
     check("model loads under CSP (file://)", wait_model(pg), pg.inner_text("#model-text"))
-    check("footer shows version", "0.1.0" in pg.inner_text("#foot-version"), pg.inner_text("#foot-version"))
+    check("footer shows version", (ROOT / "VERSION").read_text().strip() in pg.inner_text("#foot-version"), pg.inner_text("#foot-version"))
     check("no manifest/service worker on file://", pg.evaluate("!document.querySelector('link[rel=manifest]') && !HOSTED"))
     check("browser notice hidden in Chromium", pg.is_hidden("#notice-browser"))
     check("about link points to base URL", pg.get_attribute("#foot-about", "href").startswith("https://"))
@@ -209,13 +211,16 @@ def test_headers(base, label, meta_csp):
     s = sums()
     st, h, body = get(base + "/app/")
     check(f"[{label}] /app/ served", st == 200)
-    check(f"[{label}] /app/ bytes == checksum", sha(body) == s["gezichten-vervagen.html"])
+    check(f"[{label}] /app/ bytes == checksum", sha(body) == s["blur-faces.html"])
     csp = h.get("Content-Security-Policy", "")
     check(f"[{label}] /app/ CSP header = meta CSP + frame-ancestors", csp == meta_csp + "; frame-ancestors 'none'", csp[:60])
     check(f"[{label}] /app/ no-cache", h.get("Cache-Control") == "no-cache")
     check(f"[{label}] security headers", h.get("X-Content-Type-Options") == "nosniff" and h.get("Referrer-Policy") == "no-referrer" and "camera=()" in h.get("Permissions-Policy", ""))
     st, h, _ = get(base + "/")
-    check(f"[{label}] / download page strict CSP, no scripts", st == 200 and "script-src" not in h.get("Content-Security-Policy", "x") and "default-src 'none'" in h.get("Content-Security-Policy", ""))
+    pcsp = h.get("Content-Security-Policy", "")
+    check(f"[{label}] / landing page strict CSP (hash-pinned scripts only, no network)",
+          st == 200 and "default-src 'none'" in pcsp and "connect-src" not in pcsp and "script-src 'sha256-" in pcsp
+          and "unsafe-inline'" not in pcsp.split("script-src")[1].split(";")[0], pcsp[:80])
     st, h, _ = get(base + "/app/sw.js")
     check(f"[{label}] sw.js own CSP (connect-src 'self')", h.get("Content-Security-Policy") == "default-src 'none'; connect-src 'self'", h.get("Content-Security-Policy"))
     st, h, _ = get(base + "/app/manifest.webmanifest")
@@ -230,7 +235,7 @@ def test_headers(base, label, meta_csp):
 
 def test_hosted_browser(p, base, label):
     prof = tempfile.mkdtemp(prefix="gv-prof-")
-    ctx = p.chromium.launch_persistent_context(prof, args=ARGS, viewport={"width": 1440, "height": 900})
+    ctx = p.chromium.launch_persistent_context(prof, args=ARGS, **EXE, viewport={"width": 1440, "height": 900})
     ctx.add_init_script(CSP_HOOK)
     pg = ctx.new_page()
     pg.goto(base + "/app/")
@@ -260,20 +265,26 @@ def test_hosted_browser(p, base, label):
     check(f"[{label}] download page: zero CSP violations", dp.evaluate("window.__csp.length") == 0, "; ".join(dp.evaluate("window.__csp")))
     icon_ok = dp.evaluate("[...document.images].every(i => i.complete && i.naturalWidth > 0)")
     check(f"[{label}] download page images load", icon_ok)
-    zhref = dp.get_attribute(".nl a[download]", "href")
+    zhref = dp.get_attribute("a.btn[download]", "href")
     check(f"[{label}] download link targets the release ZIP", zhref and zhref.endswith(".zip") and get(base + "/" + zhref)[0] == 200, zhref)
+    check(f"[{label}] landing page defaults to Dutch", dp.evaluate("document.documentElement.lang") == "nl" and "Maak de juiste gezichten" in dp.inner_text("h1"))
+    check(f"[{label}] 'open the tool' link goes to /app/", dp.get_attribute(".way a.btn", "href") == "app/" and get(base + "/app/")[0] == 200)
+    check(f"[{label}] landing: teaser renders and toggles", dp.locator(".face").count() == 8 and dp.locator(".face.is-blur").count() == 3)
+    dp.locator(".face").nth(0).click()
+    check(f"[{label}] landing: teaser click blurs a face", dp.locator(".face.is-blur").count() == 4 and "4" in dp.inner_text("#demoStat"))
     dp.screenshot(path=str(SHOTS / f"B-{label}-page-nl.png"), full_page=True)
-    dp.goto(base + "/#en"); dp.wait_for_timeout(300)
-    check(f"[{label}] EN switch shows English", dp.is_visible("main.en") and dp.is_hidden("main.nl"))
     in_view = "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })()"
-    dp.click('main.en a[href="#verify"]'); dp.wait_for_timeout(1200)  # page uses smooth scrolling
-    check(f"[{label}] EN 'verify your download' link stays English and scrolls to it",
-          dp.is_visible("main.en") and dp.is_hidden("main.nl") and dp.evaluate(in_view % "#verify"))
-    dp.goto(base + "/"); dp.wait_for_timeout(200)
-    dp.click('main.nl a[href="#controleren"]'); dp.wait_for_timeout(1200)
-    check(f"[{label}] NL 'controleer je download' link works", dp.is_visible("main.nl") and dp.evaluate(in_view % "#controleren"))
-    dp.goto(base + "/#en"); dp.wait_for_timeout(200)
-    dp.screenshot(path=str(SHOTS / f"B-{label}-page-en.png"))
+    dp.click('.lang button[data-lang="en"]'); dp.wait_for_timeout(300)
+    check(f"[{label}] EN switch shows English", dp.evaluate("document.documentElement.lang") == "en" and "unrecognisable" in dp.inner_text("h1"))
+    dp.click('.way a[href="#verify"]'); dp.wait_for_timeout(1200)  # page uses smooth scrolling
+    check(f"[{label}] EN 'verify your download' link stays English and scrolls to it", dp.evaluate("document.documentElement.lang") == "en" and dp.evaluate(in_view % "#verify"))
+    check(f"[{label}] verify section shows the real checksums", all(v in dp.inner_text("#verify") for v in sums().values()))
+    dp.click('.lang button[data-lang="de"]'); dp.wait_for_timeout(300)
+    check(f"[{label}] DE switch shows German", dp.evaluate("document.documentElement.lang") == "de" and "unkenntlich" in dp.inner_text("h1"))
+    dp.screenshot(path=str(SHOTS / f"B-{label}-page-de.png"))
+    dp.reload(); dp.wait_for_timeout(300)
+    check(f"[{label}] language choice is remembered", dp.evaluate("document.documentElement.lang") == "de")
+    dp.evaluate("localStorage.clear()")
     dp.set_viewport_size({"width": 390, "height": 844}); dp.goto(base + "/"); dp.wait_for_timeout(300)
     no_hscroll = dp.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     check(f"[{label}] download page: no horizontal scroll at phone width", no_hscroll)
@@ -289,25 +300,32 @@ def main():
     try:
         # real Caddy with the generated Caddyfile
         env = {**os.environ, "GV_SITE_ADDRESS": "http://localhost:8091", "GV_SITE_ROOT": str(SITE)}
-        procs.append(subprocess.Popen([CADDY, "run", "--config", str(DIST / "server/Caddyfile"), "--adapter", "caddyfile"],
-                                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        if os.path.exists(CADDY):
+            procs.append(subprocess.Popen([CADDY, "run", "--config", str(DIST / "server/Caddyfile"), "--adapter", "caddyfile"],
+                                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         procs.append(subprocess.Popen([sys.executable, str(ROOT / "tests/serve_cf.py"), str(SITE), "8092"],
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        check("Caddy started", wait_up("http://localhost:8091/"))
+        have_caddy = os.path.exists(CADDY)
+        if have_caddy:
+            check("Caddy started", wait_up("http://localhost:8091/"))
+        else:
+            print("  SKIP Caddy not found at", CADDY, "(set CADDY=/path/to/caddy)")
         check("Cloudflare Pages simulator started", wait_up("http://localhost:8092/"))
         print("\nB. Server headers")
-        test_headers("http://localhost:8091", "caddy", meta_csp)
+        if have_caddy:
+            test_headers("http://localhost:8091", "caddy", meta_csp)
         test_headers("http://localhost:8092", "cf-pages", meta_csp)
         with sync_playwright() as p:
             print("\nB. Hosted in the browser")
-            test_hosted_browser(p, "http://localhost:8091", "caddy")
+            if have_caddy:
+                test_hosted_browser(p, "http://localhost:8091", "caddy")
             test_hosted_browser(p, "http://localhost:8092", "cf-pages")
             test_portable(p)
     finally:
         for pr in procs:
             pr.terminate()
     failed = [r for r in results if not r[0]]
-    report = [f"Gezichten Vervagen v{(ROOT / 'VERSION').read_text().strip()} — test report ({time.strftime('%Y-%m-%d %H:%M')})",
+    report = [f"Blur Faces v{(ROOT / 'VERSION').read_text().strip()} — test report ({time.strftime('%Y-%m-%d %H:%M')})",
               f"Chromium (Playwright, headless, SwiftShader WebGL){' — QUICK' if QUICK else ''}", ""]
     report += [("PASS  " if ok else "FAIL  ") + n + (f"  [{d}]" if d else "") for ok, n, d in results]
     report += ["", f"{len(results) - len(failed)}/{len(results)} passed"]
