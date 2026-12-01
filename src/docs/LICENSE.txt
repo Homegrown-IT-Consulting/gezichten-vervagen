@@ -1,11 +1,11 @@
-Gezichten Vervagen
+Blur Faces
 Copyright (c) 2026 Homegrown IT Consulting
 
 Licensed under the EUPL
 
 SPDX-License-Identifier: EUPL-1.2
 
-This licence covers Gezichten Vervagen itself: the tool, the download page and
+This licence covers Blur Faces itself: the tool, the download page and
 the build and test scripts. Third-party components shipped with it keep their
 own licences, see THIRD-PARTY-NOTICES.txt: face-api (MIT), TensorFlow.js
 (Apache-2.0) and the face detection model weights (item 4 there).

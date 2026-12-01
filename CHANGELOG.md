@@ -3,19 +3,34 @@
 Format: one block per version, newest first. `build.py` reads the top block for the
 download page and uses its date as the (reproducible) timestamp of the release ZIP.
 
-## 0.2.0 — 2026-11-30
+## 0.2.0 — 2026-12-01
 
 ### nl
 - Lichte weergave: nieuw kleurenschema met betere leesbaarheid.
 - Nu ook in het Duits (NL, EN en DE); standaardtaal blijft Nederlands.
 - Algemeen inzetbaar: teksten niet langer gericht op schoolfoto's, maar op alle foto's met herkenbare personen (evenementen, vastgoed, zorg, bedrijf, vereniging).
 - Emoji-pictogrammen vervangen door vectoriconen; kopbalk past nu ook op smalle schermen.
+- Nieuwe naam: Blur Faces (bestand `blur-faces.html`).
+- Nieuwe startpagina (NL/EN/DE) met demo, drie manieren om de tool te gebruiken, toepassingen, privacy en controle van je download.
+- De tool is en blijft gratis; training en support zijn optioneel.
 
 ### en
 - Light theme: new colour scheme with better legibility.
 - Now also in German (NL, EN and DE); Dutch stays the default language.
 - General use: wording no longer aimed at school photos, but at any photos with recognisable people (events, real estate, care, business, clubs).
 - Emoji icons replaced by vector icons; the top bar now also fits narrow screens.
+- New name: Blur Faces (file `blur-faces.html`).
+- New home page (NL/EN/DE) with demo, three ways to use the tool, use cases, privacy and download verification.
+- The tool is and stays free; training and support are optional.
+
+### de
+- Helles Design: neues Farbschema mit besserer Lesbarkeit.
+- Jetzt auch auf Deutsch (NL, EN und DE); Standardsprache bleibt Niederländisch.
+- Allgemein einsetzbar: Texte nicht mehr auf Schulfotos ausgerichtet, sondern auf alle Fotos mit erkennbaren Personen (Veranstaltungen, Immobilien, Pflege, Unternehmen, Vereine).
+- Emoji-Symbole durch Vektorsymbole ersetzt; die Kopfleiste passt jetzt auch auf schmale Bildschirme.
+- Neuer Name: Blur Faces (Datei `blur-faces.html`).
+- Neue Startseite (NL/EN/DE) mit Demo, drei Nutzungswegen, Anwendungen, Datenschutz und Download-Prüfung.
+- Das Tool ist und bleibt kostenlos; Schulung und Support sind optional.
 
 ## 0.1.0 — 2026-11-03
 

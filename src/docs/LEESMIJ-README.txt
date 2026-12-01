@@ -1,4 +1,4 @@
-Gezichten Vervagen  v{{VERSION}}  ({{DATE}})
+Blur Faces  v{{VERSION}}  ({{DATE}})
 ==================================================================
 Nederlands below / English below the Dutch part.
 
@@ -10,7 +10,7 @@ eigen browser: er wordt niets geüpload en er is geen account nodig.
 OPENEN
 1. Pak de ZIP eerst uit (rechtermuisknop > "Alles uitpakken" op Windows;
    dubbelklik op macOS; "Uitpakken hier" op Linux). Dat mag ook op een USB-stick.
-2. Dubbelklik op  gezichten-vervagen.html.  Hij opent in je standaardbrowser.
+2. Dubbelklik op  blur-faces.html.  Hij opent in je standaardbrowser.
    Een andere browser kiezen: rechtermuisknop > "Openen met".
 
 Beste ervaring: Chrome of Edge (Windows, macOS, Linux).
@@ -44,11 +44,11 @@ BEKENDE BEPERKINGEN
 - Telefoons en tablets zijn niet getest.
 
 CONTROLEREN / NIEUWSTE VERSIE
-De SHA-256-controlesom van gezichten-vervagen.html staat in SHA256SUMS.txt en op
+De SHA-256-controlesom van blur-faces.html staat in SHA256SUMS.txt en op
 {{BASE_URL}}
-  Windows (PowerShell):  Get-FileHash .\gezichten-vervagen.html -Algorithm SHA256
-  macOS:                 shasum -a 256 gezichten-vervagen.html
-  Linux:                 sha256sum gezichten-vervagen.html
+  Windows (PowerShell):  Get-FileHash .\blur-faces.html -Algorithm SHA256
+  macOS:                 shasum -a 256 blur-faces.html
+  Linux:                 sha256sum blur-faces.html
 De tool controleert zelf nooit op updates (hij maakt geen enkele verbinding).
 Je versienummer staat linksonder in de tool.
 
@@ -67,7 +67,7 @@ is uploaded and no account is needed.
 OPENING
 1. Unzip the ZIP first (right-click > "Extract All" on Windows; double-click on
    macOS; "Extract here" on Linux). A USB stick is fine.
-2. Double-click  gezichten-vervagen.html.  It opens in your default browser.
+2. Double-click  blur-faces.html.  It opens in your default browser.
    To pick another browser: right-click > "Open with".
 
 Best experience: Chrome or Edge (Windows, macOS, Linux).
@@ -101,7 +101,7 @@ KNOWN LIMITATIONS
 - Phones and tablets have not been tested.
 
 VERIFY / LATEST VERSION
-The SHA-256 checksum of gezichten-vervagen.html is in SHA256SUMS.txt and at
+The SHA-256 checksum of blur-faces.html is in SHA256SUMS.txt and at
 {{BASE_URL}}
 (commands above). The tool never checks for updates itself (it makes no
 connections at all). Your version number is shown at the bottom left of the tool.

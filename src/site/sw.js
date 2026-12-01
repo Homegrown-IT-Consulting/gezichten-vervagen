@@ -1,4 +1,4 @@
-/* Gezichten Vervagen — service worker (install-as-app + offline use)
+/* Blur Faces — service worker (install-as-app + offline use)
  *
  * Only registered when the tool is served over HTTPS; the portable copy never uses it.
  * It caches the tool's OWN files so the installed app also works offline.
@@ -8,7 +8,7 @@
  * get the newest version (cheap thanks to HTTP revalidation); offline users get the cached one.
  */
 const VERSION = '__VERSION__';
-const PREFIX = 'gezichten-vervagen-';
+const PREFIX = 'blur-faces-';
 const CACHE = PREFIX + VERSION;
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const TIMEOUT_MS = 4000;

@@ -1,7 +1,7 @@
-THIRD-PARTY NOTICES — Gezichten Vervagen v{{VERSION}}
+THIRD-PARTY NOTICES — Blur Faces v{{VERSION}}
 ==================================================================
 
-gezichten-vervagen.html contains the following third-party software and
+blur-faces.html contains the following third-party software and
 data, embedded unmodified. Only the face DETECTION model is included; no face
 recognition, landmark, age/gender or expression models are shipped.
 

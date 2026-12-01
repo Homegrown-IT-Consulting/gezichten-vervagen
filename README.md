@@ -1,4 +1,4 @@
-# Gezichten Vervagen (Face Blur Review)
+# Blur Faces
 
 Offline tool that finds faces in photos so a person can choose which to blur before sharing or publishing (events, real estate, care, business, clubs, schools: any photo with recognisable people). UI languages: NL (default), EN, DE.
 It does detection only (no recognition), runs entirely in the browser, and has a built-in

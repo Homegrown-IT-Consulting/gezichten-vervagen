@@ -1,4 +1,4 @@
-# Release Gezichten Vervagen
+# Release Blur Faces
 #
 # Trigger: push a tag vX.Y.Z that equals the VERSION file (git tag v0.1.0 && git push github v0.1.0).
 # One build, two destinations, identical bytes:
@@ -66,7 +66,7 @@ jobs:
           # draft -> attach all assets -> publish: with immutable releases, assets are locked at publication
           gh release create "$TAG" dist/release/* \
             --draft --verify-tag \
-            --title "Gezichten Vervagen $TAG" \
+            --title "Blur Faces $TAG" \
             --notes-file dist/RELEASE_NOTES.md
           gh release edit "$TAG" --draft=false --latest
 
@@ -86,5 +86,5 @@ jobs:
           if [ "$live" != "$built" ]; then
             echo "::warning::The live /app/ differs from this build. Either the CDN still serves the old version (re-check in a minute), or Cloudflare rewrites the HTML (see docs/DEPLOY.md, step 6)."
           fi
-          curl -fsSI "https://github.com/${GV_RELEASE_REPO}/releases/download/${TAG}/gezichten-vervagen-${TAG}.zip" -o /dev/null \
+          curl -fsSI "https://github.com/${GV_RELEASE_REPO}/releases/download/${TAG}/blur-faces-${TAG}.zip" -o /dev/null \
             && echo "release asset reachable"
