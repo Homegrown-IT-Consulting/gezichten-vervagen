@@ -5,6 +5,7 @@
 #   1. GitHub Release   (ZIP + SHA256SUMS.txt, with build-provenance attestation)
 #   2. Cloudflare Pages (dist/site; its download button links to the release asset)
 # The release is published before the site goes live, so the download link never 404s.
+# Manual run (Actions > Release > Run workflow, input: the tag): rebuilds that tag and only deploys + checks the site.
 #
 # Setup (once): see docs/DEPLOY.md §2a.
 #   Repository variables: GV_BASE_URL, CF_PAGES_PROJECT
@@ -15,6 +16,12 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:        # re-run only the site deploy for an existing release (no new release is published)
+    inputs:
+      tag:
+        description: "Existing release tag to deploy, e.g. v0.2.0"
+        required: true
+        type: string
 
 permissions:
   contents: write       # create the release
@@ -31,9 +38,11 @@ jobs:
     env:
       GV_BASE_URL: ${{ vars.GV_BASE_URL }}
       GV_RELEASE_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - uses: actions/setup-python@v5
         with:
@@ -53,6 +62,7 @@ jobs:
         run: python3 build.py
 
       - name: Attest build provenance
+        if: github.event_name == 'push'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
@@ -60,6 +70,7 @@ jobs:
             dist/site/app/index.html
 
       - name: Publish GitHub Release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
