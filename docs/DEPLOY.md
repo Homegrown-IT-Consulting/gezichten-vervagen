@@ -23,15 +23,19 @@ Always deploy the site and the server config of the same build together. A misma
 
 ## 2a. GitHub Releases + Cloudflare Pages (recommended)
 
-Releases are built **once**, by GitHub Actions (`.github/workflows/release.yml`), when you push a version tag:
+Releases are built **once**, by GitHub Actions (`.github/workflows/release.yml`), started from the Actions tab
+(*Run workflow*, which also bumps `VERSION`, rolls the changelog and tags) or by pushing a version tag:
 
 ```
-git tag v0.1.0  ──▶  GitHub Actions: build.py ──┬──▶ GitHub Release   (ZIP + SHA256SUMS.txt, provenance attestation)
-                                                 └──▶ Cloudflare Pages (dist/site; download button → release asset)
+Run workflow (bump) ─┐
+git tag v0.3.0  ─────┴▶ GitHub Actions: build.py ──┬──▶ GitHub Release   (ZIP + SHA256SUMS.txt, provenance attestation)
+                                                     └──▶ Cloudflare Pages (dist/site; download button → release asset)
 ```
 
-Same bytes in both places, so the checksums on the download page always match the release. Pushing to `main`
-does **not** change the live site; only a tag does.
+Same bytes in both places, so the checksums on the download page always match the release. A push to `main` runs
+`.github/workflows/deploy-landing.yml`: it tests and builds, and deploys the site (e.g. after a text change on the
+download page) **only if the GitHub Release for the current `VERSION` exists**; otherwise it skips the deploy with a
+notice. Pull requests only test and build. Step by step: `docs/RELEASING.md`.
 
 ### One-time setup
 
@@ -59,15 +63,17 @@ does **not** change the live site; only a tag does.
 
 ### Releasing
 
-1. Bump `VERSION` and add the matching block at the top of `CHANGELOG.md` (`### nl` / `### en`).
-2. Optional but recommended: `python3 build.py && python3 tests/test_release.py --quick`.
-3. Commit, then tag and push both:
-   ```bash
-   git tag v0.1.0
-   git push github main v0.1.0
-   ```
-4. Watch **Actions → Release**. The workflow stops if the tag and `VERSION` differ or the variables are missing.
-   It publishes the release first, then the site, then compares the live `/app/` with the build.
+1. Collect the changes under `## Unreleased` in `CHANGELOG.md` (`### nl` / `### en`, optional `### de`) while you work.
+2. Optional but recommended: `python3 build.py && python3 -m unittest discover -s tests -p "test_build.py"` and
+   `python3 tests/test_release.py --quick`.
+3. **Actions → Release → Run workflow** on `main` (leave `tag` empty): `bump` = patch / minor / major (or an explicit
+   `version`; `current` releases the `VERSION` already committed). The workflow commits "Release vX.Y.Z", tags it,
+   builds, attests, publishes the GitHub Release, deploys the site and compares the live `/app/` with the build.
+   Alternative without the bump: bump `VERSION` + changelog yourself, commit, then
+   `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+4. The workflow stops (changing nothing) if the variables or secrets are missing, and if the tag and `VERSION` differ.
+   To redeploy only the site of an existing release, or to finish a release that stopped half-way, run it with
+   `tag` = `vX.Y.Z`.
 
 A mistake in a published release can't be fixed in place (immutable): release a new patch version instead.
 
@@ -109,8 +115,8 @@ If Cloudflare proxies a Caddy origin (orange cloud), the features listed in 2a m
 
 ## 3. Updating to a new version
 
-Cloudflare Pages + GitHub: follow *Releasing* in §2a.
-Caddy: bump `VERSION` + `CHANGELOG.md`, run `python3 build.py --base-url …` and the tests, then deploy `dist/site/`
+Cloudflare Pages + GitHub: follow *Releasing* in §2a (or `docs/RELEASING.md`).
+Caddy: bump `VERSION` + `CHANGELOG.md` (`python3 scripts/release.py bump patch|minor|major` does both from the `## Unreleased` block), run `python3 build.py --base-url …` and the tests, then deploy `dist/site/`
 and `dist/server/Caddyfile` together. Old ZIPs can stay in `download/`.
 
 Installed apps pick up the new version the next time they're opened online. USB copies don't; their users compare
@@ -136,4 +142,6 @@ With the developer console open, you'll see **two** messages saying a WebAssembl
 
 - Contact button for training/support: `CONTACT_URL=https://... python3 build.py` (or `mailto:...`). Without it the button stays hidden.
 - Keys in `strings.py` must be identical in nl/en/de; the build stops on a mismatch.
+- The home page shows the version, release date, licence line, the "A tool by Homegrown IT Consulting" footer (inlined logo from `src/hg-logo.svg`) and a changelog section rendered from `CHANGELOG.md` (all three languages, newest open). The tool shows the same in its footer. Neither adds scripts: the two script hashes per page stay as before.
+- Fast tests without a browser: `python3 -m unittest discover -s tests -p "test_build.py" -v` (run in CI on every pull request).
 - Tests need Playwright + Chromium. The private photo set is not in the repo: point `GV_TEST_DATA` at a folder with `sample1.jpg` (3 faces) and `sample5.jpg` (5 faces) and run `python3 tests/test_release.py --quick`. Set `CADDY=/path/to/caddy` for the Caddy part and `GV_CHROMIUM=/path/to/chrome` to use a specific Chromium.

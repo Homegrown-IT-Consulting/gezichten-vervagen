@@ -1,0 +1,98 @@
+# Landing page + tool CI/CD (the site = download page at / and the hosted tool at /app/).
+#   pull request          -> unit tests + release check + build (nothing is deployed)
+#   push to main          -> same, then deploy dist/site to Cloudflare Pages ... but ONLY when the GitHub Release
+#                            for v$VERSION exists: the download button points at that release asset and must never
+#                            404. If it does not exist yet, the deploy is skipped with a notice; the next release
+#                            (Actions > Release) deploys the site together with the release.
+#   manual run            -> same as a push
+# Releases themselves are made by release.yml (it deploys the site as its last step).
+#
+# Setup (once): repository variables GV_BASE_URL, CF_PAGES_PROJECT; secrets CLOUDFLARE_API_TOKEN,
+#               CLOUDFLARE_ACCOUNT_ID (see docs/RELEASING.md).
+
+name: Landing page
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # deploys share the group with release.yml so two site deploys never overlap
+  group: ${{ github.event_name == 'pull_request' && format('landing-pr-{0}', github.ref) || 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  landing:
+    runs-on: ubuntu-24.04
+    env:
+      GV_BASE_URL: ${{ vars.GV_BASE_URL }}
+      GV_RELEASE_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check VERSION, CHANGELOG and licence files
+        run: python3 scripts/release.py check
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -p "test_build.py" -v
+
+      - name: Build site
+        run: python3 build.py
+
+      - name: Is there a GitHub Release for this VERSION?
+        id: rel
+        if: github.event_name != 'pull_request'
+        run: |
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No GitHub Release $tag yet, so the site is NOT deployed (its download button would 404). Run Actions > Release; that deploys the site together with the release."
+          fi
+
+      - name: Check deployment settings
+        if: steps.rel.outputs.deploy == 'true'
+        env:
+          P: ${{ vars.CF_PAGES_PROJECT }}
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$GV_BASE_URL" ] || missing="$missing variable:GV_BASE_URL"
+          [ -n "$P" ] || missing="$missing variable:CF_PAGES_PROJECT"
+          [ -n "$T" ] || missing="$missing secret:CLOUDFLARE_API_TOKEN"
+          [ -n "$A" ] || missing="$missing secret:CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing settings:$missing (Settings > Secrets and variables > Actions; see docs/RELEASING.md)."; exit 1
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.rel.outputs.deploy == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
+
+      - name: Check the live site
+        if: steps.rel.outputs.deploy == 'true'
+        run: |
+          ver="$(tr -d '[:space:]' < VERSION)"
+          sleep 20
+          live="$(curl -fsSL "${GV_BASE_URL}app/" | sha256sum | cut -d' ' -f1)"
+          built="$(sha256sum dist/site/app/index.html | cut -d' ' -f1)"
+          if [ "$live" = "$built" ]; then echo "live /app/ matches this build"; else
+            echo "::warning::The live /app/ differs from this build (CDN cache? re-check in a minute)."; fi
+          if curl -fsSL "${GV_BASE_URL}?cb=$GITHUB_RUN_ID" | grep -q "v$ver"; then echo "live page shows $ver"; else
+            echo "::warning::The live page does not show $ver yet (CDN cache?)."; fi
