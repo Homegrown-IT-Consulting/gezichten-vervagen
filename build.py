@@ -30,6 +30,8 @@ from urllib.parse import urlparse
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC, VENDOR = ROOT / "src", ROOT / "vendor"
+sys.path.insert(0, str(SRC / "site"))
+from render import hg_logo  # noqa: E402  (inlined Homegrown IT Consulting mark)
 PLACEHOLDER_URL = "https://JOUW-DOMEIN.example/"
 SOURCE_REPO = "homegrown-it-consulting/gezichten-vervagen"   # named in LICENSE.txt as the source location
 APP_FILE = "blur-faces.html"
@@ -52,9 +54,12 @@ def fill(text: str, values: dict) -> str:
     return text
 
 
-def read_changelog(version: str):
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    m = re.search(r"^## (\S+) — (\d{4}-\d{2}-\d{2})\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+def read_changelog(version: str, text: str = None):
+    """-> (date, nl, en, de) of the newest RELEASED block. A leading '## Unreleased' block (bullets
+    collected for the next release, see docs/RELEASING.md) is skipped: it has no date, so it never matches."""
+    if text is None:
+        text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## (\d+\.\d+\.\d+) — (\d{4}-\d{2}-\d{2})[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not m:
         sys.exit("CHANGELOG.md: no '## X.Y.Z — YYYY-MM-DD' block found")
     if m.group(1) != version:
@@ -94,7 +99,7 @@ def app_csp(hashes):
     ])
 
 
-def build_app(version: str, base_url: str):
+def build_app(version: str, date: str, base_url: str):
     src = (SRC / "app.html").read_text(encoding="utf-8")
     lib = (VENDOR / "face-api/face-api.js").read_text(encoding="utf-8")
     manifest = json.loads((VENDOR / "face-api/ssd_mobilenetv1_model-weights_manifest.json").read_text())
@@ -107,14 +112,16 @@ def build_app(version: str, base_url: str):
     page = (src.replace("/*__FACEAPI__*/", lib, 1)
                .replace("/*__MANIFEST__*/", json.dumps(manifest, separators=(",", ":")), 1)
                .replace("/*__WEIGHTS__*/", b64, 1)
+               .replace("<!--__HG_LOGO__-->", hg_logo("hg-logo", 18))
                .replace("__VERSION__", version)
+               .replace("__DATE__", date)
                .replace("__BASE_URL__", base_url))
     hashes = inline_script_hashes(page)
     if len(hashes) != 2:
         sys.exit(f"expected 2 executable inline scripts, found {len(hashes)}")
     csp = app_csp(hashes)
     page = page.replace("__CSP__", csp, 1)
-    for ph in ("__CSP__", "__VERSION__", "__BASE_URL__", "/*__"):
+    for ph in ("__CSP__", "__VERSION__", "__DATE__", "__BASE_URL__", "__HG_LOGO__", "/*__"):
         if ph in page:
             sys.exit(f"placeholder {ph} left in app")
     return page.encode("utf-8"), csp
@@ -236,7 +243,7 @@ def main():
         sys.exit(f"--release-repo must look like OWNER/REPO, got {repo!r}")
 
     # 1. the tool
-    app_bytes, csp = build_app(version, base_url)
+    app_bytes, csp = build_app(version, date, base_url)
     html_sha = sha256(app_bytes)
     (site / "app/index.html").write_bytes(app_bytes)
 
@@ -297,7 +304,6 @@ def main():
     (site / "app/manifest.webmanifest").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # 5. download page + public text files
-    sys.path.insert(0, str(SRC / "site"))
     from render import render as render_landing
     page = render_landing({
         **vals, "ZIP_NAME": zip_name, "ZIP_SIZE": human(len(zip_bytes)), "ZIP_SHA": zip_sha, "HTML_SHA": html_sha,

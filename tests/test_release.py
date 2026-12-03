@@ -11,7 +11,7 @@ Covers:
      served files == checksums, service worker + offline, installability, download page
 --quick: skip the slow full-dataset detection (uses 2 photos instead of 5).
 """
-import hashlib, io, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, time, urllib.request, zipfile
+import hashlib, io, json, os, pathlib, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request, zipfile
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -94,6 +94,16 @@ def test_portable(p):
     pg.goto(html.as_uri())
     check("model loads under CSP (file://)", wait_model(pg), pg.inner_text("#model-text"))
     check("footer shows version", (ROOT / "VERSION").read_text().strip() in pg.inner_text("#foot-version"), pg.inner_text("#foot-version"))
+    check("footer shows release date", re.search(r"^## \d+\.\d+\.\d+ — (\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1) in pg.inner_text("#foot-version"), pg.inner_text("#foot-version"))
+    check("footer: 'A tool by Homegrown IT Consulting' with inline logo",
+          pg.is_visible("footer .hg-by svg.hg-logo") and pg.get_attribute("footer .hg-by", "href") == "https://homegrown-it.cloud")
+    pg.click("#btn-hg-lic")
+    check("licence dialog opens (EUPL-1.2, links to notices)", pg.is_visible("#hg-lic") and "EUPL-1.2" in pg.inner_text("#hg-lic") and "THIRD-PARTY-NOTICES" in pg.inner_text("#hg-lic"))
+    pg.click("#btn-hg-close")
+    check("licence dialog closes", not pg.is_visible("#hg-lic"))
+    pg.emulate_media(media="print")
+    check("footer + licence dialog hidden in print", not pg.is_visible("footer") and not pg.is_visible("#hg-lic"))
+    pg.emulate_media(media="screen")
     check("no manifest/service worker on file://", pg.evaluate("!document.querySelector('link[rel=manifest]') && !HOSTED"))
     check("browser notice hidden in Chromium", pg.is_hidden("#notice-browser"))
     check("about link points to base URL", pg.get_attribute("#foot-about", "href").startswith("https://"))

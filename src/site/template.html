@@ -197,6 +197,20 @@ footer { border-top: 1px solid var(--border); padding: 1.6rem 0 2.4rem; font-siz
 footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; }
 footer a { color: var(--cyan); }
 .foot-note { margin-left: auto; }
+.hg-by { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; text-decoration: none; }
+.hg-by:hover { text-decoration: underline; }
+.hg-logo { flex-shrink: 0; }
+.hero-ver { margin-top: 1rem; font-family: var(--mono); font-size: .78rem; color: var(--dim); }
+.hero-ver a { color: var(--cyan); }
+.cl-list { max-width: 52rem; display: flex; flex-direction: column; gap: .7rem; }
+.cl-entry { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+article.cl-entry { padding: 1.1rem 1.3rem 1.2rem; }
+.cl-entry h3 { font-size: 1.05rem; margin-bottom: .6rem; }
+.cl-entry summary { font-weight: 600; }
+.cl-ver { font-family: var(--mono); font-weight: 800; }
+.cl-entry time { font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--dim); }
+.cl-entry ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: .4rem; color: var(--sub); font-size: .93rem; }
+details.cl-entry ul { padding: 0 1.2rem 1.1rem 2.3rem; }
 
 @media (max-width: 1120px) { .nav-links { display: none; } }
 @media (max-width: 960px) {
@@ -268,6 +282,7 @@ footer a { color: var(--cyan); }
           <a class="btn btn-primary" href="app/" data-i18n="hero.cta1">{{hero.cta1}}</a>
           <a class="btn" href="{{DOWNLOAD_HREF}}" download data-i18n="hero.cta2">{{hero.cta2}}</a>
         </div>
+        <p class="hero-ver" data-i18n-html="hero.ver_h">{{hero.ver_h}}</p>
         <ul class="chips">
           <li>{{CHECK}}<span data-i18n="hero.c1">{{hero.c1}}</span></li>
           <li>{{CHECK}}<span data-i18n="hero.c2">{{hero.c2}}</span></li>
@@ -359,11 +374,6 @@ footer a { color: var(--cyan); }
         <tbody>{{BT_ROWS}}</tbody>
       </table>
       <p class="note" data-i18n="bt.note">{{bt.note}}</p>
-      <div class="card" style="margin-top:1.4rem;max-width:44rem">
-        <h3 data-i18n="rel.t">{{rel.t}}</h3>
-        <ul class="changes" id="relList" data-i18n-html="rel.list_h">{{rel.list_h}}</ul>
-        <p class="note" data-i18n="rel.date">{{rel.date}}</p>
-      </div>
     </div>
   </section>
 
@@ -399,6 +409,15 @@ Linux:                 sha256sum {{ZIP_NAME}}</pre>
     </div>
   </section>
 
+  <section id="changelog" class="alt">
+    <div class="wrap">
+      <span class="sec-label" data-i18n="cl.label">{{cl.label}}</span>
+      <h2 data-i18n="cl.title">{{cl.title}}</h2>
+      <p class="sec-lead" data-i18n="cl.lead">{{cl.lead}}</p>
+      <div class="cl-list" data-i18n-html="cl.list_h">{{cl.list_h}}</div>
+    </div>
+  </section>
+
   <section style="padding-top:3.4rem" aria-label="CTA">
     <div class="wrap">
       <div class="cta-box">
@@ -416,9 +435,10 @@ Linux:                 sha256sum {{ZIP_NAME}}</pre>
 <footer>
   <div class="wrap">
     <span data-i18n-html="foot.line_h">{{foot.line_h}}</span>
+    <a href="#changelog" data-i18n="nav.changelog">{{nav.changelog}}</a>
     <a href="#top" data-i18n="foot.top">{{foot.top}}</a>
   </div>
-  <div class="wrap" style="margin-top:.4rem"><span data-i18n="foot.tag">{{foot.tag}}</span><span class="foot-note" data-i18n="foot.note">{{foot.note}}</span></div>
+  <div class="wrap" style="margin-top:.4rem"><a class="hg-by" href="https://homegrown-it.cloud" rel="noopener">{{HG_LOGO}}<span data-i18n="foot.by">{{foot.by}}</span></a><span data-i18n="foot.tag">{{foot.tag}}</span><span class="foot-note" data-i18n="foot.note">{{foot.note}}</span></div>
 </footer>
 
 <script>

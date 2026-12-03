@@ -1,7 +1,26 @@
 # Changelog
 
-Format: one block per version, newest first. `build.py` reads the top block for the
+Format: one block per version, newest first. `build.py` reads the newest released block for the
 download page and uses its date as the (reproducible) timestamp of the release ZIP.
+Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
+the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
+
+## Unreleased
+
+### nl
+- Versienummer en uitgiftedatum staan nu onderaan de tool en op de startpagina.
+- Onderaan de tool en op de startpagina: "Een tool van Homegrown IT Consulting", de licentie (EUPL-1.2, met een uitklapbare korte uitleg in de tool) en een link naar de lijst met wijzigingen.
+- De startpagina toont de lijst met wijzigingen per versie (NL/EN/DE).
+
+### en
+- The version number and release date now appear at the bottom of the tool and on the home page.
+- At the bottom of the tool and on the home page: "A tool by Homegrown IT Consulting", the licence (EUPL-1.2, with a short explanation dialog in the tool) and a link to the list of changes.
+- The home page shows the changes per version (NL/EN/DE).
+
+### de
+- Versionsnummer und Veröffentlichungsdatum stehen jetzt unten im Tool und auf der Startseite.
+- Unten im Tool und auf der Startseite: „Ein Tool von Homegrown IT Consulting“, die Lizenz (EUPL-1.2, im Tool mit einem kurzen Erklärdialog) und ein Link zur Änderungsliste.
+- Die Startseite zeigt die Änderungen pro Version (NL/EN/DE).
 
 ## 0.2.0 — 2026-12-01
 
