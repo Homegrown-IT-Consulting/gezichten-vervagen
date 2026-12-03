@@ -1,0 +1,10 @@
+{
+  "name": "Blur Faces",
+  "slug": "blur-faces",
+  "tool_file": "src/app.html",
+  "stamp": [],
+  "license": "EUPL-1.2",
+  "landing_url": "https://blur-faces.homegrown-it.cloud/",
+  "pages_project": "blur-faces",
+  "paid": false
+}
