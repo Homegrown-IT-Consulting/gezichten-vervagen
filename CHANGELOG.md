@@ -8,24 +8,21 @@ the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/R
 ## Unreleased
 
 ### nl
-- Versienummer en uitgiftedatum staan nu onderaan de tool en op de startpagina.
-- Onderaan de tool en op de startpagina: "Een tool van Homegrown IT Consulting", de licentie (EUPL-1.2, met een uitklapbare korte uitleg in de tool) en een link naar de lijst met wijzigingen.
-- De startpagina toont de lijst met wijzigingen per versie (NL/EN/DE).
-- De kop van de tool toont nu alleen het icoon en de naam; de voet is vereenvoudigd tot drie vaste regels (maker, versie met Changelog, licentie) met "Over deze tool" en de backend op een tweede rij.
+- Onderaan de tool en op de startpagina staan nu het versienummer, de uitgiftedatum, de maker (Homegrown IT Consulting) en de licentie (EUPL-1.2, met een korte uitleg).
+- De startpagina toont de wijzigingen per versie (NL/EN/DE); de tool linkt ernaar.
+- Opgeruimde kop en voet in de tool: alleen icoon en naam bovenaan, drie vaste regels onderaan.
 - Browservereisten verduidelijkt: Chrome, Edge of Brave aanbevolen; Firefox zou moeten werken; Safari nog niet getest.
 
 ### en
-- The version number and release date now appear at the bottom of the tool and on the home page.
-- At the bottom of the tool and on the home page: "A tool by Homegrown IT Consulting", the licence (EUPL-1.2, with a short explanation dialog in the tool) and a link to the list of changes.
-- The home page shows the changes per version (NL/EN/DE).
-- The tool header now shows only the icon and name; the footer is simplified to three standard lines (maker, version with Changelog, licence) with "About this tool" and the backend on a second row.
+- The version number, release date, maker (Homegrown IT Consulting) and licence (EUPL-1.2, with a short explanation) now appear at the bottom of the tool and on the home page.
+- The home page shows the changes per version (NL/EN/DE); the tool links to it.
+- Tidier header and footer in the tool: only icon and name at the top, three standard lines at the bottom.
 - Browser requirements clarified: Chrome, Edge or Brave recommended; Firefox should work; Safari not tested yet.
 
 ### de
-- Versionsnummer und Veröffentlichungsdatum stehen jetzt unten im Tool und auf der Startseite.
-- Unten im Tool und auf der Startseite: „Ein Tool von Homegrown IT Consulting“, die Lizenz (EUPL-1.2, im Tool mit einem kurzen Erklärdialog) und ein Link zur Änderungsliste.
-- Die Startseite zeigt die Änderungen pro Version (NL/EN/DE).
-- Die Kopfzeile des Tools zeigt jetzt nur Icon und Name; die Fußzeile ist auf drei Standardzeilen (Hersteller, Version mit Changelog, Lizenz) vereinfacht, „Über dieses Tool“ und das Backend stehen in einer zweiten Zeile.
+- Unten im Tool und auf der Startseite stehen jetzt Versionsnummer, Veröffentlichungsdatum, Hersteller (Homegrown IT Consulting) und Lizenz (EUPL-1.2, mit kurzer Erklärung).
+- Die Startseite zeigt die Änderungen pro Version (NL/EN/DE); das Tool verlinkt darauf.
+- Aufgeräumte Kopf- und Fußzeile im Tool: oben nur Symbol und Name, unten drei Standardzeilen.
 - Browser-Anforderungen präzisiert: Chrome, Edge oder Brave empfohlen; Firefox sollte funktionieren; Safari noch nicht getestet.
 
 ## 0.2.0 — 2026-12-01
