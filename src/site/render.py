@@ -66,13 +66,17 @@ def render(facts, contact=""):
             S[lang][k] = v
         d = S[lang]
         d["cl.list_h"] = release.changelog_html(lang)
-        lic = d["foot.lic"] + (": " + facts["license_id"] if facts.get("license_id") else "")
-        links = [f'<a href="LICENSE.txt">{escape(lic)}</a>',
-                 f'<a href="THIRD-PARTY-NOTICES.txt">{escape(d["foot.third"])}</a> (face-api, MIT · TensorFlow.js, Apache-2.0)',
+        lid = escape(facts.get("license_id") or "EUPL-1.2")
+        d["foot.lic_h"] = {
+            "nl": f'Licentie: <a href="LICENSE.txt">{lid}</a> (open source): vrij te gebruiken, te bestuderen, aan te passen en te delen onder die voorwaarden. De volledige tekst staat in <a href="LICENSE.txt">LICENSE.txt</a>.',
+            "en": f'Licence: <a href="LICENSE.txt">{lid}</a> (open source): free to use, study, modify and share under those terms. The full text is in <a href="LICENSE.txt">LICENSE.txt</a>.',
+            "de": f'Lizenz: <a href="LICENSE.txt">{lid}</a> (Open Source): frei nutz-, studier-, änder- und weitergebbar unter diesen Bedingungen. Der vollständige Text steht in <a href="LICENSE.txt">LICENSE.txt</a>.',
+        }[lang]
+        links = [f'<a href="THIRD-PARTY-NOTICES.txt">{escape(d["foot.third"])}</a> (face-api, MIT · TensorFlow.js, Apache-2.0)',
                  f'<a href="{escape(facts["source_url"])}">{escape(d["foot.src"])}</a>']
         if facts.get("release_url"):
             links.append(f'<a href="{escape(facts["release_url"])}">release v{facts["VERSION"]}</a>')
-        d["foot.line_h"] = f'Blur Faces v{facts["VERSION"]} ({facts["DATE"]}) · © {facts["YEAR"]} Homegrown IT Consulting · ' + " · ".join(links)
+        d["foot.line_h"] = f'© {facts["YEAR"]} Homegrown IT Consulting · ' + " · ".join(links)
         extra = ""
         if facts.get("release_url"):
             cmd = f'<code>{escape(facts["attest_cmd"])}</code>'

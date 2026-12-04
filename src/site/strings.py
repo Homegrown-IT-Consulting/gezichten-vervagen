@@ -174,7 +174,8 @@ STRINGS = {
         "cl.label": "Versies",
         "cl.title": "Wat is er nieuw",
         "cl.lead": "Alle wijzigingen per versie, nieuwste eerst.",
-        "hero.ver_h": "Versie [[VERSION]] · [[DATE]] · <a href=\"#changelog\">Wat is er nieuw</a> · gratis, EUPL-1.2",
+        "hero.cl": "Changelog",
+        "foot.shop_url": "https://shop.homegrown-it.cloud/",
         "foot.by": "Een tool van Homegrown IT Consulting",
     },
     "en": {
@@ -348,7 +349,8 @@ STRINGS = {
         "cl.label": "Versions",
         "cl.title": "What's new",
         "cl.lead": "All changes per version, newest first.",
-        "hero.ver_h": "Version [[VERSION]] · [[DATE]] · <a href=\"#changelog\">What's new</a> · free, EUPL-1.2",
+        "hero.cl": "Changelog",
+        "foot.shop_url": "https://shop.homegrown-it.cloud/en/",
         "foot.by": "A tool by Homegrown IT Consulting",
     },
     "de": {
@@ -522,7 +524,8 @@ STRINGS = {
         "cl.label": "Versionen",
         "cl.title": "Neuigkeiten",
         "cl.lead": "Alle Änderungen pro Version, die neueste zuerst.",
-        "hero.ver_h": "Version [[VERSION]] · [[DATE]] · <a href=\"#changelog\">Neuigkeiten</a> · kostenlos, EUPL-1.2",
+        "hero.cl": "Changelog",
+        "foot.shop_url": "https://shop.homegrown-it.cloud/de/",
         "foot.by": "Ein Tool von Homegrown IT Consulting",
     },
 }

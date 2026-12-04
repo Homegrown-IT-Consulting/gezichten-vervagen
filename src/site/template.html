@@ -66,9 +66,8 @@ button { font: inherit; color: inherit; }
 .nav-links { display: flex; gap: 1.3rem; margin-left: 1.2rem; }
 .nav-links a { white-space: nowrap; text-decoration: none; color: var(--sub); font-size: .92rem; font-weight: 600; }
 .nav-links a:hover { color: var(--text); }
-.ver { font-family: var(--mono); font-size: .72rem; color: var(--dim); }
 .lang { margin-left: auto; display: flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--card); }
-.lang button { background: none; border: none; padding: .38rem .7rem; font-size: .78rem; font-weight: 800; color: var(--dim); cursor: pointer; }
+.lang button { background: none; border: none; display: flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; padding: 2px 10px 0; line-height: 1; letter-spacing: 0; text-align: center; font-size: .78rem; font-weight: 800; color: var(--dim); cursor: pointer; }
 .lang button[aria-pressed="true"] { background: rgba(8,145,178,.14); color: var(--cyan); }
 
 /* HERO */
@@ -197,10 +196,17 @@ footer { border-top: 1px solid var(--border); padding: 1.6rem 0 2.4rem; font-siz
 footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; }
 footer a { color: var(--cyan); }
 .foot-note { margin-left: auto; }
+.foot-hg { justify-content: space-between; margin-bottom: .9rem; }
+.foot-hg::after { content: ""; flex: 1 1 100%; border-bottom: 1px solid var(--border); margin-top: .3rem; }
+.foot-hg .hg-by { color: var(--text); }
+.foot-hg .foot-ver { font-family: var(--mono); font-size: .8rem; }
+.foot-hg .foot-lic { flex: 1 1 100%; order: 2; }
+.foot-hg::after { order: 3; }
 .hg-by { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; text-decoration: none; }
 .hg-by:hover { text-decoration: underline; }
 .hg-logo { flex-shrink: 0; }
-.hero-ver { margin-top: 1rem; font-family: var(--mono); font-size: .78rem; color: var(--dim); }
+.hero-ver { margin-top: 1rem; font-size: .78rem; color: var(--dim); }
+.hero-ver .v { font-family: var(--mono); }
 .hero-ver a { color: var(--cyan); }
 .cl-list { max-width: 52rem; display: flex; flex-direction: column; gap: .7rem; }
 .cl-entry { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
@@ -224,7 +230,7 @@ details.cl-entry ul { padding: 0 1.2rem 1.1rem 2.3rem; }
 @media (max-width: 640px) {
   .wrap { padding: 0 1rem; }
   .eyebrow { letter-spacing: .08em; }
-  .lang button { padding: .5rem .7rem; }
+  .lang button { height: 38px; }
   .hero { padding-top: 2.4rem; }
   section { padding: 3rem 0; }
   .grid3, .grid4, .steps, .priv-grid, .cols { grid-template-columns: 1fr; }
@@ -255,7 +261,6 @@ details.cl-entry ul { padding: 0 1.2rem 1.1rem 2.3rem; }
       <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d1424"/><g fill="#22d3ee"><rect x="8" y="8" width="5" height="5"/><rect x="19" y="8" width="5" height="5" opacity=".6"/><rect x="13.5" y="13.5" width="5" height="5" opacity=".8"/><rect x="8" y="19" width="5" height="5" opacity=".5"/><rect x="19" y="19" width="5" height="5"/></g></svg>
       <span>Blur Faces</span>
     </a>
-    <span class="ver">v{{VERSION}}</span>
     <nav class="nav-links" aria-label="Menu">
       <a href="#uses" data-i18n="nav.uses">{{nav.uses}}</a>
       <a href="#how" data-i18n="nav.how">{{nav.how}}</a>
@@ -282,7 +287,7 @@ details.cl-entry ul { padding: 0 1.2rem 1.1rem 2.3rem; }
           <a class="btn btn-primary" href="app/" data-i18n="hero.cta1">{{hero.cta1}}</a>
           <a class="btn" href="{{DOWNLOAD_HREF}}" download data-i18n="hero.cta2">{{hero.cta2}}</a>
         </div>
-        <p class="hero-ver" data-i18n-html="hero.ver_h">{{hero.ver_h}}</p>
+        <p class="hero-ver"><span class="v">v{{VERSION}} · {{DATE}}</span> · <a href="#changelog" data-i18n="hero.cl">{{hero.cl}}</a></p>
         <ul class="chips">
           <li>{{CHECK}}<span data-i18n="hero.c1">{{hero.c1}}</span></li>
           <li>{{CHECK}}<span data-i18n="hero.c2">{{hero.c2}}</span></li>
@@ -433,13 +438,18 @@ Linux:                 sha256sum {{ZIP_NAME}}</pre>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span data-i18n-html="foot.line_h">{{foot.line_h}}</span>
-    <a href="#changelog" data-i18n="nav.changelog">{{nav.changelog}}</a>
-    <a href="#top" data-i18n="foot.top">{{foot.top}}</a>
-    <a href="https://shop.homegrown-it.cloud/" data-i18n="foot.shop">{{foot.shop}}</a>
+  <div class="wrap foot-hg">
+    <a class="hg-by" href="https://homegrown-it.cloud" rel="noopener">{{HG_LOGO}}<span data-i18n="foot.by">{{foot.by}}</span></a>
+    <span class="foot-ver">v{{VERSION}} · {{DATE}}</span>
+    <span class="foot-lic" data-i18n-html="foot.lic_h">{{foot.lic_h}}</span>
   </div>
-  <div class="wrap" style="margin-top:.4rem"><a class="hg-by" href="https://homegrown-it.cloud" rel="noopener">{{HG_LOGO}}<span data-i18n="foot.by">{{foot.by}}</span></a><span data-i18n="foot.tag">{{foot.tag}}</span><span class="foot-note" data-i18n="foot.note">{{foot.note}}</span></div>
+  <div class="wrap foot-row">
+    <span data-i18n-html="foot.line_h">{{foot.line_h}}</span>
+    <a href="#top" data-i18n="foot.top">{{foot.top}}</a>
+    <a class="foot-shop" href="https://shop.homegrown-it.cloud/" data-i18n="foot.shop" data-i18n-href="foot.shop_url">{{foot.shop}}</a>
+    <span data-i18n="foot.tag">{{foot.tag}}</span>
+    <span class="foot-note" data-i18n="foot.note">{{foot.note}}</span>
+  </div>
 </footer>
 
 <script>
@@ -532,6 +542,7 @@ Linux:                 sha256sum {{ZIP_NAME}}</pre>
     ['og:title', 'og:description'].forEach(function (p, j) { var m = document.querySelector('meta[property="' + p + '"]'); if (m) m.setAttribute('content', s(j ? 'meta.desc' : 'meta.title')); });
     var els = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < els.length; i++) els[i].textContent = s(els[i].getAttribute('data-i18n'));
+    document.querySelectorAll('[data-i18n-href]').forEach(function (el) { el.setAttribute('href', s(el.getAttribute('data-i18n-href'))); });
     var hs = document.querySelectorAll('[data-i18n-html]');
     for (var j = 0; j < hs.length; j++) hs[j].innerHTML = s(hs[j].getAttribute('data-i18n-html'));
     var bs = document.querySelectorAll('.lang button');
