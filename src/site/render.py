@@ -119,7 +119,7 @@ def render(facts, contact=""):
         return f'<td{c} data-lbl="__L__" {ah(k)}</td>'
 
     rows = ""
-    for r, (cb, cd) in {"r1": ("y", "y"), "r2": ("y", "p"), "r3": ("y", "")}.items():
+    for r, (cb, cd) in {"r1": ("y", "y"), "r2": ("p", "p"), "r3": ("", "")}.items():
         rows += (f'<tr><td {ah("bt." + r)}</td>'
                  + cell("bt." + r + "b", cb).replace("__L__", "bt.h2")
                  + cell("bt." + r + "c", "p" if r != "r1" else "").replace("__L__", "bt.h3")

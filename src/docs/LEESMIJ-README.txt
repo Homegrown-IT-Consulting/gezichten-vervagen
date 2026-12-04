@@ -13,8 +13,8 @@ OPENEN
 2. Dubbelklik op  blur-faces.html.  Hij opent in je standaardbrowser.
    Een andere browser kiezen: rechtermuisknop > "Openen met".
 
-Beste ervaring: Chrome of Edge (Windows, macOS, Linux).
-Firefox en Safari werken ook; de export gaat dan als ZIP-download.
+Beste ervaring: Chrome, Edge of Brave (Windows, macOS, Linux); alleen daar kun je in een map opslaan.
+Firefox zou moeten werken; de export gaat dan als ZIP-download. Safari is nog niet getest.
 Bij grote exports krijg je meerdere ZIP-bestanden. Vraagt je browser of de pagina
 "meerdere bestanden mag downloaden", kies dan "Toestaan".
 
@@ -70,8 +70,8 @@ OPENING
 2. Double-click  blur-faces.html.  It opens in your default browser.
    To pick another browser: right-click > "Open with".
 
-Best experience: Chrome or Edge (Windows, macOS, Linux).
-Firefox and Safari work too; the export then arrives as a ZIP download.
+Best experience: Chrome, Edge or Brave (Windows, macOS, Linux); only there can you save to a folder.
+Firefox should work; the export then arrives as a ZIP download. Safari is not tested yet.
 Large exports come as several ZIP files. If your browser asks whether the page
 may "download multiple files", choose "Allow".
 
