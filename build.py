@@ -310,7 +310,7 @@ def main():
         "DOWNLOAD_HREF": download_href, "changes": {"nl": changes_nl, "en": changes_en, "de": changes_de},
         "license_id": None if LICENSE_IS_PLACEHOLDER else LICENSE_ID, "source_url": source_url, "release_url": release_url,
         "attest_cmd": f"gh attestation verify {zip_name} --repo {repo}" if repo else None,
-    }, os.environ.get("CONTACT_URL", "").strip())
+    }, os.environ.get("CONTACT_URL", "mailto:support@homegrown-it.cloud").strip())
     index_hashes = inline_script_hashes(page)
     if len(index_hashes) != 2:
         sys.exit(f"expected 2 executable inline scripts in the landing page, found {len(index_hashes)}")
