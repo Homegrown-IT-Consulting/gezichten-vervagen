@@ -1,7 +1,29 @@
 # Changelog
 
-Format: one block per version, newest first. `build.py` reads the top block for the
+Format: one block per version, newest first. `build.py` reads the newest released block for the
 download page and uses its date as the (reproducible) timestamp of the release ZIP.
+Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
+the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
+
+## Unreleased
+
+### nl
+- Onderaan de tool en op de startpagina staan nu het versienummer, de uitgiftedatum, de maker (Homegrown IT Consulting) en de licentie (EUPL-1.2, met een korte uitleg).
+- De startpagina toont de wijzigingen per versie (NL/EN/DE); de tool linkt ernaar.
+- Opgeruimde kop en voet in de tool: alleen icoon en naam bovenaan, drie vaste regels onderaan.
+- Browservereisten verduidelijkt: Chrome, Edge of Brave aanbevolen; Firefox zou moeten werken; Safari nog niet getest.
+
+### en
+- The version number, release date, maker (Homegrown IT Consulting) and licence (EUPL-1.2, with a short explanation) now appear at the bottom of the tool and on the home page.
+- The home page shows the changes per version (NL/EN/DE); the tool links to it.
+- Tidier header and footer in the tool: only icon and name at the top, three standard lines at the bottom.
+- Browser requirements clarified: Chrome, Edge or Brave recommended; Firefox should work; Safari not tested yet.
+
+### de
+- Unten im Tool und auf der Startseite stehen jetzt Versionsnummer, Veröffentlichungsdatum, Hersteller (Homegrown IT Consulting) und Lizenz (EUPL-1.2, mit kurzer Erklärung).
+- Die Startseite zeigt die Änderungen pro Version (NL/EN/DE); das Tool verlinkt darauf.
+- Aufgeräumte Kopf- und Fußzeile im Tool: oben nur Symbol und Name, unten drei Standardzeilen.
+- Browser-Anforderungen präzisiert: Chrome, Edge oder Brave empfohlen; Firefox sollte funktionieren; Safari noch nicht getestet.
 
 ## 0.2.0 — 2026-12-01
 

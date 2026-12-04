@@ -11,6 +11,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from strings import STRINGS  # noqa: E402
 
+sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+import release  # noqa: E402  (shared helper: changelog_html(lang) renders CHANGELOG.md)
+
+_HG_LOGO = (HERE.parent / "hg-logo.svg").read_text(encoding="utf-8").strip()
+
+
+def hg_logo(cls="hg-logo", size=22):
+    """The Homegrown IT Consulting mark, inlined (decorative: the text next to it carries the name)."""
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" class="{cls}" viewBox="0 0 100 100" width="{size}" height="{size}" aria-hidden="true" focusable="false">'
+    return re.sub(r"^<svg[^>]*>", head, _HG_LOGO, count=1)
+
 LANGS = ("nl", "en", "de")
 
 
@@ -54,14 +65,18 @@ def render(facts, contact=""):
                 v = v.replace(f"[[{tk}]]", tv)
             S[lang][k] = v
         d = S[lang]
-        d["rel.list_h"] = "".join("<li>" + re.sub(r"`([^`]+)`", r"<code>\1</code>", escape(x)) + "</li>" for x in facts["changes"][lang])
-        lic = d["foot.lic"] + (": " + facts["license_id"] if facts.get("license_id") else "")
-        links = [f'<a href="LICENSE.txt">{escape(lic)}</a>',
-                 f'<a href="THIRD-PARTY-NOTICES.txt">{escape(d["foot.third"])}</a> (face-api, MIT · TensorFlow.js, Apache-2.0)',
+        d["cl.list_h"] = release.changelog_html(lang)
+        lid = escape(facts.get("license_id") or "EUPL-1.2")
+        d["foot.lic_h"] = {
+            "nl": f'Licentie: <a href="LICENSE.txt">{lid}</a> (open source): vrij te gebruiken, te bestuderen, aan te passen en te delen onder die voorwaarden. De volledige tekst staat in <a href="LICENSE.txt">LICENSE.txt</a>.',
+            "en": f'Licence: <a href="LICENSE.txt">{lid}</a> (open source): free to use, study, modify and share under those terms. The full text is in <a href="LICENSE.txt">LICENSE.txt</a>.',
+            "de": f'Lizenz: <a href="LICENSE.txt">{lid}</a> (Open Source): frei nutz-, studier-, änder- und weitergebbar unter diesen Bedingungen. Der vollständige Text steht in <a href="LICENSE.txt">LICENSE.txt</a>.',
+        }[lang]
+        links = [f'<a href="THIRD-PARTY-NOTICES.txt">{escape(d["foot.third"])}</a> (face-api, MIT · TensorFlow.js, Apache-2.0)',
                  f'<a href="{escape(facts["source_url"])}">{escape(d["foot.src"])}</a>']
         if facts.get("release_url"):
             links.append(f'<a href="{escape(facts["release_url"])}">release v{facts["VERSION"]}</a>')
-        d["foot.line_h"] = f'Blur Faces v{facts["VERSION"]} · © {facts["YEAR"]} Homegrown IT Consulting · ' + " · ".join(links)
+        d["foot.line_h"] = f'© {facts["YEAR"]} Homegrown IT Consulting · ' + " · ".join(links)
         extra = ""
         if facts.get("release_url"):
             cmd = f'<code>{escape(facts["attest_cmd"])}</code>'
@@ -104,7 +119,7 @@ def render(facts, contact=""):
         return f'<td{c} data-lbl="__L__" {ah(k)}</td>'
 
     rows = ""
-    for r, (cb, cd) in {"r1": ("y", "y"), "r2": ("y", "p"), "r3": ("y", "")}.items():
+    for r, (cb, cd) in {"r1": ("y", "y"), "r2": ("p", "p"), "r3": ("", "")}.items():
         rows += (f'<tr><td {ah("bt." + r)}</td>'
                  + cell("bt." + r + "b", cb).replace("__L__", "bt.h2")
                  + cell("bt." + r + "c", "p" if r != "r1" else "").replace("__L__", "bt.h3")
@@ -114,7 +129,7 @@ def render(facts, contact=""):
         "USES_HTML": uses, "WAYS_HTML": ways, "STEPS_HTML": steps, "TIPS_HTML": tips, "PRIV_HTML": priv,
         "SUP_HTML": sup, "FAQ_HTML": faq, "BT_ROWS": rows, "CHECK": CHECK,
         "DEMO_STAT": nl["demo.stat"].format(b="<b>3</b>"), "DEMO_COUNT": nl["demo.count"].format(n=8, b=3),
-        "VERSION": facts["VERSION"], "ZIP_NAME": escape(facts["ZIP_NAME"]), "ZIP_SHA": facts["ZIP_SHA"], "HTML_SHA": facts["HTML_SHA"],
+        "VERSION": facts["VERSION"], "DATE": facts["DATE"], "HG_LOGO": hg_logo(), "ZIP_NAME": escape(facts["ZIP_NAME"]), "ZIP_SHA": facts["ZIP_SHA"], "HTML_SHA": facts["HTML_SHA"],
         "DOWNLOAD_HREF": escape(facts["DOWNLOAD_HREF"]),
     }
     out = (HERE / "template.html").read_text(encoding="utf-8")

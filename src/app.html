@@ -10,6 +10,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
+<meta name="version" content="__VERSION__">
+<meta name="release-date" content="__DATE__">
+<meta name="author" content="Homegrown IT Consulting">
 <!-- Blur Faces — Copyright (c) 2026 Homegrown IT Consulting — Licensed under the EUPL (EUPL-1.2).
      Source: https://github.com/homegrown-it-consulting/gezichten-vervagen — third-party licences: THIRD-PARTY-NOTICES.txt -->
 <title>Blur Faces</title>
@@ -72,9 +75,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: rgba(255,255,255,.92); border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }
-.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-.brand svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 3px rgba(8,145,178,.3)); }
-.brand small { display: block; font-weight: 500; font-size: .68rem; color: var(--sub); letter-spacing: .04em; }
+.brand { display: flex; align-items: center; gap: .6rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.brand svg { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 3px rgba(8,145,178,.3)); }
 .steps { display: flex; gap: .25rem; margin-left: .75rem; }
 .step-btn {
   background: none; border: 1px solid transparent; border-radius: 8px;
@@ -302,8 +304,6 @@ input[type=range] { accent-color: var(--accent-fill); }
 .notice b { color: #083a4a; }
 .notice.warn { border-color: rgba(180,83,9,.3); background: rgba(245,158,11,.1); color: var(--warn-text); }
 .notice.warn b { color: #5c3602; }
-footer a { color: var(--sub); text-decoration: none; }
-footer a:hover { color: var(--accent); }
 #btn-install { white-space: nowrap; }
 
 /* ---------- toasts ---------- */
@@ -317,21 +317,36 @@ footer a:hover { color: var(--accent); }
 @keyframes tin { from { opacity: 0; transform: translateX(14px); } }
 @keyframes tout { to { opacity: 0; transform: translateX(14px); } }
 
-footer { position: relative; z-index: 1; flex-shrink: 0; padding: .4rem 1.25rem; font-size: .72rem; color: var(--dim); border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 1rem; }
-footer .r { margin-left: auto; }
+footer { position: relative; z-index: 1; flex-shrink: 0; padding: .4rem 1.25rem; border-top: 1px solid var(--border); background: var(--surface); }
+.hg-about { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .3rem 0 .1rem; font-size: .64rem; color: var(--dim); text-align: center; }
+.hg-about a, .hg-link { color: var(--sub); text-decoration: underline; text-underline-offset: 2px; }
+.hg-about a:hover, .hg-link:hover { color: var(--accent); }
+.hg-by { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: center; }
+.hg-logo { width: 18px; height: 18px; flex: none; }
+.hg-meta { display: flex; flex-wrap: wrap; gap: .1rem .6rem; justify-content: center; }
+.hg-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+/* wide screens: the fixed bottom bar keeps the three standard items on one row, same order as elsewhere */
+@media (min-width: 900px) { .hg-about { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15rem 1.2rem; } .hg-about .hg-row2 { flex-basis: 100%; } }
+dialog.hg-dialog { margin: auto; max-width: min(34rem, calc(100vw - 2rem)); width: 100%; padding: 1.2rem 1.3rem; border: 1px solid var(--border2); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 12px 40px rgba(15,23,42,.3); }
+dialog.hg-dialog::backdrop { background: rgba(15,23,42,.45); }
+dialog.hg-dialog h2 { font-size: 1rem; margin-bottom: .6rem; }
+dialog.hg-dialog p { font-size: .84rem; color: var(--sub); margin-bottom: .6rem; }
+dialog.hg-dialog .hg-dlinks { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .84rem; margin: .8rem 0 1rem; }
+dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
+@media print { footer, dialog.hg-dialog { display: none !important; } }
 
 @media (max-width: 900px) {
   .cards3, .settings-row, .export-wrap { grid-template-columns: 1fr; }
   .stats { display: none; }
   .strip { width: 110px; }
-  .brand small { display: none; }
   .topbar { gap: .6rem; padding: 0 .75rem; }
   .steps { margin-left: 0; }
   .step-btn { padding: .4rem .5rem; }
 }
 @media (max-width: 640px) {
   .step-btn .n { display: none; }
-  .brand > div > span { font-size: .85rem; }
+  .brand > span { font-size: .85rem; }
+  .brand svg { width: 26px; height: 26px; }
   .load-wrap, .export-wrap { padding: 1.5rem 1rem 2rem; }
   .toolbar { padding: .5rem .75rem; }
 }
@@ -342,7 +357,7 @@ footer .r { margin-left: auto; }
 <header class="topbar">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ecfeff" stroke="#a5d8e4"/><g fill="#0891b2"><rect x="8" y="8" width="5" height="5"/><rect x="19" y="8" width="5" height="5" opacity=".6"/><rect x="13.5" y="13.5" width="5" height="5" opacity=".8"/><rect x="8" y="19" width="5" height="5" opacity=".5"/><rect x="19" y="19" width="5" height="5"/></g></svg>
-    <div><span data-i18n="app_name">Blur Faces</span><small data-i18n="app_sub">offline · niets verlaat deze computer</small></div>
+    <span data-i18n="app_name">Blur Faces</span>
   </div>
   <nav class="steps" role="tablist">
     <button class="step-btn active" data-step="load"><span class="n">01</span><span data-i18n="step_load">Laden</span></button>
@@ -520,10 +535,24 @@ footer .r { margin-left: auto; }
 </main>
 
 <footer>
-  <span id="foot-version" class="mono"></span>
-  <span id="foot-backend" class="mono"></span>
-  <span class="r"><span id="foot-brand"></span> · <a id="foot-about" target="_blank" rel="noopener noreferrer" data-i18n="about">Over deze tool ↗</a></span>
+  <div class="hg-about">
+    <a class="hg-by" href="https://homegrown-it.cloud" target="_blank" rel="noopener noreferrer"><!--__HG_LOGO__--><span data-i18n="hg_by">Een tool van Homegrown IT Consulting</span></a>
+    <div class="hg-meta mono"><span id="foot-version">v<span data-hg-version>__VERSION__</span> · <span data-hg-date>__DATE__</span> · <a id="hg-changelog" target="_blank" rel="noopener noreferrer" data-i18n="hg_changelog">Changelog</a></span></div>
+    <div class="hg-meta"><span data-i18n="hg_lic_line">Vrije software, EUPL-1.2</span> <button type="button" class="hg-link" id="btn-hg-lic" data-i18n="hg_lic_btn">Licentie</button></div>
+    <div class="hg-meta hg-row2"><span id="foot-backend" class="mono"></span><span id="foot-brand"></span><a id="foot-about" target="_blank" rel="noopener noreferrer" data-i18n="about">Over deze tool ↗</a></div>
+  </div>
 </footer>
+<dialog class="hg-dialog" id="hg-lic" aria-labelledby="hg-lic-t">
+  <h2 id="hg-lic-t" data-i18n="hg_lic_title">Licentie</h2>
+  <p data-i18n="hg_lic_p1">Blur Faces is vrije software onder de EUPL-1.2 (European Union Public Licence). Je mag de tool gebruiken, kopiëren, bestuderen, aanpassen en verspreiden, ook zakelijk, onder de voorwaarden van de licentie.</p>
+  <p data-i18n="hg_lic_p2">Aangepaste versies die je verspreidt blijven onder de EUPL (of een compatibele licentie) en vermelden de bron. De software wordt geleverd zoals ze is, zonder garantie.</p>
+  <p data-i18n="hg_lic_p3">Onderdelen van derden houden hun eigen licentie: face-api (MIT), TensorFlow.js (Apache-2.0) en het detectiemodel. De details staan in THIRD-PARTY-NOTICES.txt.</p>
+  <div class="hg-dlinks">
+    <a id="hg-lic-full" target="_blank" rel="noopener noreferrer" data-i18n="hg_lic_full">Volledige licentietekst</a>
+    <a id="hg-lic-third" target="_blank" rel="noopener noreferrer" data-i18n="hg_lic_third">Licenties van onderdelen</a>
+  </div>
+  <button type="button" class="btn sm" id="btn-hg-close" data-i18n="hg_close">Sluiten</button>
+</dialog>
 <div id="toasts"></div>
 
 <!-- face-api (MIT, © Vladimir Mandic) incl. TensorFlow.js (Apache-2.0). Only the face DETECTOR weights are bundled. -->
@@ -539,7 +568,7 @@ footer .r { margin-left: auto; }
 const CONFIG = {
   version: '__VERSION__',   // filled in by build.py
   homepage: '__BASE_URL__', // filled in by build.py
-  brand: 'Homegrown IT Consulting · Lokaal geworteld · Zelf in beheer · Digitaal vrij',
+  brand: 'Lokaal geworteld · Zelf in beheer · Digitaal vrij',
   zipPartBytes: 400 * 1024 * 1024, // ZIP export is split into parts of at most this size
   previewMaxSide: 1800,     // px, review/preview image
   thumbSize: 160,           // px, face crop resolution
@@ -559,7 +588,7 @@ const CONFIG = {
    ============================================================ */
 const I18N = {
   nl: {
-    app_name: 'Blur Faces', app_sub: 'offline · niets verlaat deze computer',
+    app_name: 'Blur Faces',
     step_load: 'Laden', step_review: 'Beoordelen', step_export: 'Exporteren',
     st_photos: "foto's", st_faces: 'gezichten', st_blur: 'vervaagd',
     load_eyebrow: "01 — Foto's laden",
@@ -619,16 +648,22 @@ const I18N = {
     unsaved: 'Je hebt keuzes die nog niet geëxporteerd of opgeslagen zijn.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
     of: 'van', prev: 'Vorige', next: 'Volgende',
-    notice_browser: mb => `<b>Deze browser kan niet "Opslaan in map".</b> De tool werkt gewoon; je export komt als ZIP-download (grote sets in delen van max. ${mb} MB). Voor de beste ervaring gebruik je Chrome of Edge.`,
+    notice_browser: mb => `<b>Deze browser kan niet "Opslaan in map".</b> De tool werkt gewoon; je export komt als ZIP-download (grote sets in delen van max. ${mb} MB). Voor de beste ervaring gebruik je Chrome, Edge of Brave.`,
     notice_cpu: '<b>Geen grafische versnelling beschikbaar.</b> Gezichten zoeken werkt, maar duurt veel langer. Zet hardwareversnelling aan in je browserinstellingen, of probeer Chrome of Edge.',
     btn_install: 'Installeren als app', t_installed: 'Geïnstalleerd als app',
     about: 'Over deze tool ↗', version: v => `versie ${v}`,
     ex_done_zip_parts: (n, k) => `${n} foto's gedownload in ${k} ZIP-bestanden`,
     zip_base: 'vervaagd', zip_part: 'deel',
-    brand: 'Homegrown IT Consulting · Lokaal geworteld · Zelf in beheer · Digitaal vrij',
+    brand: 'Lokaal geworteld · Zelf in beheer · Digitaal vrij',
+    hg_by: 'Een tool van Homegrown IT Consulting', hg_lic_line: 'Vrije software, EUPL-1.2', hg_lic_btn: 'Licentie',
+    hg_changelog: 'Changelog', hg_lic_title: 'Licentie', hg_close: 'Sluiten',
+    hg_lic_p1: 'Blur Faces is vrije software onder de EUPL-1.2 (European Union Public Licence). Je mag de tool gebruiken, kopiëren, bestuderen, aanpassen en verspreiden, ook zakelijk, onder de voorwaarden van de licentie.',
+    hg_lic_p2: 'Aangepaste versies die je verspreidt blijven onder de EUPL (of een compatibele licentie) en vermelden de bron. De software wordt geleverd zoals ze is, zonder garantie.',
+    hg_lic_p3: 'Onderdelen van derden houden hun eigen licentie: face-api (MIT), TensorFlow.js (Apache-2.0) en het detectiemodel. De details staan in THIRD-PARTY-NOTICES.txt.',
+    hg_lic_full: 'Volledige licentietekst', hg_lic_third: 'Licenties van onderdelen',
   },
   en: {
-    app_name: 'Blur Faces', app_sub: 'offline · nothing leaves this computer',
+    app_name: 'Blur Faces',
     step_load: 'Load', step_review: 'Review', step_export: 'Export',
     st_photos: 'photos', st_faces: 'faces', st_blur: 'blurred',
     load_eyebrow: '01 — Load photos',
@@ -688,16 +723,22 @@ const I18N = {
     unsaved: 'You have choices that have not been exported or saved yet.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
     of: 'of', prev: 'Previous', next: 'Next',
-    notice_browser: mb => `<b>This browser cannot "Save to folder".</b> The tool works fine; your export arrives as a ZIP download (large sets in parts of max. ${mb} MB). For the best experience, use Chrome or Edge.`,
+    notice_browser: mb => `<b>This browser cannot "Save to folder".</b> The tool works fine; your export arrives as a ZIP download (large sets in parts of max. ${mb} MB). For the best experience, use Chrome, Edge or Brave.`,
     notice_cpu: '<b>No graphics acceleration available.</b> Finding faces works but takes much longer. Turn on hardware acceleration in your browser settings, or try Chrome or Edge.',
     btn_install: 'Install as app', t_installed: 'Installed as app',
     about: 'About this tool ↗', version: v => `version ${v}`,
     ex_done_zip_parts: (n, k) => `${n} photos downloaded in ${k} ZIP files`,
     zip_base: 'blurred', zip_part: 'part',
-    brand: 'Homegrown IT Consulting · Locally rooted · In your own hands · Digitally free',
+    brand: 'Locally rooted · In your own hands · Digitally free',
+    hg_by: 'A tool by Homegrown IT Consulting', hg_lic_line: 'Free software, EUPL-1.2', hg_lic_btn: 'Licence',
+    hg_changelog: 'Changelog', hg_lic_title: 'Licence', hg_close: 'Close',
+    hg_lic_p1: 'Blur Faces is free software under the EUPL-1.2 (European Union Public Licence). You may use, copy, study, modify and distribute the tool, including commercially, under the terms of the licence.',
+    hg_lic_p2: 'Modified versions you distribute stay under the EUPL (or a compatible licence) and name the source. The software is provided as is, without warranty.',
+    hg_lic_p3: 'Third-party components keep their own licences: face-api (MIT), TensorFlow.js (Apache-2.0) and the detection model. Details are in THIRD-PARTY-NOTICES.txt.',
+    hg_lic_full: 'Full licence text', hg_lic_third: 'Third-party licences',
   },
   de: {
-    app_name: 'Blur Faces', app_sub: 'offline · nichts verlässt diesen Computer',
+    app_name: 'Blur Faces',
     step_load: 'Laden', step_review: 'Prüfen', step_export: 'Exportieren',
     st_photos: 'Fotos', st_faces: 'Gesichter', st_blur: 'verpixelt',
     load_eyebrow: '01 — Fotos laden',
@@ -757,13 +798,19 @@ const I18N = {
     unsaved: 'Sie haben Auswahlen, die noch nicht exportiert oder gespeichert wurden.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
     of: 'von', prev: 'Zurück', next: 'Weiter',
-    notice_browser: mb => `<b>Dieser Browser kann nicht „In Ordner speichern“.</b> Das Tool funktioniert trotzdem; Ihr Export kommt als ZIP-Download (große Sätze in Teilen von max. ${mb} MB). Am besten verwenden Sie Chrome oder Edge.`,
+    notice_browser: mb => `<b>Dieser Browser kann nicht „In Ordner speichern“.</b> Das Tool funktioniert trotzdem; Ihr Export kommt als ZIP-Download (große Sätze in Teilen von max. ${mb} MB). Am besten verwenden Sie Chrome, Edge oder Brave.`,
     notice_cpu: '<b>Keine Grafikbeschleunigung verfügbar.</b> Die Gesichtssuche funktioniert, dauert aber deutlich länger. Aktivieren Sie die Hardwarebeschleunigung in den Browsereinstellungen oder probieren Sie Chrome oder Edge.',
     btn_install: 'Als App installieren', t_installed: 'Als App installiert',
     about: 'Über dieses Tool ↗', version: v => `Version ${v}`,
     ex_done_zip_parts: (n, k) => `${n} Fotos in ${k} ZIP-Dateien heruntergeladen`,
     zip_base: 'verpixelt', zip_part: 'teil',
-    brand: 'Homegrown IT Consulting · Lokal verwurzelt · In eigener Hand · Digital frei',
+    brand: 'Lokal verwurzelt · In eigener Hand · Digital frei',
+    hg_by: 'Ein Tool von Homegrown IT Consulting', hg_lic_line: 'Freie Software, EUPL-1.2', hg_lic_btn: 'Lizenz',
+    hg_changelog: 'Changelog', hg_lic_title: 'Lizenz', hg_close: 'Schließen',
+    hg_lic_p1: 'Blur Faces ist freie Software unter der EUPL-1.2 (European Union Public Licence). Sie dürfen das Tool nutzen, kopieren, untersuchen, ändern und weitergeben, auch geschäftlich, nach den Bedingungen der Lizenz.',
+    hg_lic_p2: 'Geänderte Versionen, die Sie weitergeben, bleiben unter der EUPL (oder einer kompatiblen Lizenz) und nennen die Quelle. Die Software wird ohne Gewährleistung bereitgestellt, wie sie ist.',
+    hg_lic_p3: 'Komponenten Dritter behalten ihre eigenen Lizenzen: face-api (MIT), TensorFlow.js (Apache-2.0) und das Erkennungsmodell. Einzelheiten stehen in THIRD-PARTY-NOTICES.txt.',
+    hg_lic_full: 'Vollständiger Lizenztext', hg_lic_third: 'Lizenzen von Komponenten',
   },
 };
 let lang = 'nl';
@@ -778,7 +825,6 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $('#notice-browser').innerHTML = t('notice_browser', Math.round(CONFIG.zipPartBytes / 1048576));
-  $('#foot-version').textContent = t('version', CONFIG.version);
   $('#foot-brand').textContent = t('brand');
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   updateModelStatus();
@@ -874,7 +920,7 @@ function updateModelStatus() {
   if (modelError) { dot.className = 'dot err'; txt.textContent = t('model_err') + ': ' + (modelError.message || modelError); }
   else if (modelReady) { dot.className = 'dot ok'; txt.textContent = t('model_ready') + ' · ' + t('backend', backendName); }
   else { dot.className = 'dot pulse'; txt.textContent = t('model_loading'); }
-  $('#foot-backend').textContent = modelReady ? '· ' + t('backend', backendName) : '';
+  $('#foot-backend').textContent = modelReady ? t('backend', backendName) : '';
   $('#notice-cpu').classList.toggle('hidden', !(modelReady && backendName !== 'webgl'));
 }
 
@@ -1732,6 +1778,12 @@ window.addEventListener('beforeunload', e => { if (state.dirty) { e.preventDefau
    ============================================================ */
 $('#foot-brand').textContent = CONFIG.brand;
 $('#foot-about').href = CONFIG.homepage;
+/* licence dialog + links (the homepage is the hosted site; the portable copy has LICENSE.txt in the ZIP) */
+$('#hg-changelog').href = CONFIG.homepage + '#changelog';
+$('#hg-lic-full').href = CONFIG.homepage + 'LICENSE.txt';
+$('#hg-lic-third').href = CONFIG.homepage + 'THIRD-PARTY-NOTICES.txt';
+$('#btn-hg-lic').addEventListener('click', () => { const d = $('#hg-lic'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
+$('#btn-hg-close').addEventListener('click', () => { const d = $('#hg-lic'); if (d.close) d.close(); else d.removeAttribute('open'); });
 $('#notice-browser').classList.toggle('hidden', !!window.showDirectoryPicker);
 
 /* install-as-app: only when served over HTTPS (or localhost while testing).
