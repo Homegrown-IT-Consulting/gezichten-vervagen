@@ -5,7 +5,7 @@ download page and uses its date as the (reproducible) timestamp of the release Z
 Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
 the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
 
-## Unreleased
+## 0.2.1 — 2026-12-12
 
 ### nl
 - Onderaan de tool en op de startpagina staan nu het versienummer, de uitgiftedatum, de maker (Homegrown IT Consulting) en de licentie (EUPL-1.2, met een korte uitleg).
