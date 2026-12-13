@@ -339,9 +339,14 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
   .cards3, .settings-row, .export-wrap { grid-template-columns: 1fr; }
   .stats { display: none; }
   .strip { width: 110px; }
-  .topbar { gap: .6rem; padding: 0 .75rem; }
-  .steps { margin-left: 0; }
-  .step-btn { padding: .4rem .5rem; }
+  .topbar { gap: .4rem .6rem; padding: .4rem .75rem; flex-wrap: wrap; height: auto; min-height: 56px; }
+  .brand { order: 0; flex: 1 1 auto; min-width: 0; }
+  .lang { order: 1; flex: none; }
+  #btn-install { order: 2; flex: none; }
+  /* step nav: own full-width row, scrolls horizontally inside itself if it ever gets too wide */
+  .steps { order: 3; flex: 0 0 100%; min-width: 0; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .steps::-webkit-scrollbar { display: none; }
+  .step-btn { padding: .4rem .5rem; flex: none; white-space: nowrap; }
 }
 @media (max-width: 640px) {
   .step-btn .n { display: none; }
