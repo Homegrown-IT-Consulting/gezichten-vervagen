@@ -5,6 +5,17 @@ download page and uses its date as the (reproducible) timestamp of the release Z
 Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
 the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
 
+## Unreleased
+
+### nl
+- De tool past nu op smalle schermen (telefoon): de bovenbalk met stappen, taalkeuze en installatieknop loopt niet meer buiten het scherm, dus geen zijwaarts scrollen meer.
+
+### en
+- The tool now fits narrow screens (phones): the top bar with steps, language switch and install button no longer runs off the screen, so there is no sideways scrolling.
+
+### de
+- Das Tool passt jetzt auf schmale Bildschirme (Smartphones): Die obere Leiste mit Schritten, Sprachumschalter und Installationsschaltfläche läuft nicht mehr über den Bildschirm hinaus, ein seitliches Scrollen entfällt.
+
 ## 0.2.1 — 2026-12-12
 
 ### nl
