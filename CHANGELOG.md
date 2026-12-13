@@ -5,7 +5,7 @@ download page and uses its date as the (reproducible) timestamp of the release Z
 Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
 the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
 
-## Unreleased
+## 0.2.2 — 2026-12-13
 
 ### nl
 - De tool past nu op smalle schermen (telefoon): de bovenbalk met stappen, taalkeuze en installatieknop loopt niet meer buiten het scherm, dus geen zijwaarts scrollen meer.
