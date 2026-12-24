@@ -85,7 +85,7 @@ def test_portable(p):
     check("HTML in ZIP matches its SHA256SUMS", sha(html.read_bytes()) == inner)
     check("HTML in ZIP == hosted app/index.html", html.read_bytes() == (SITE / "app/index.html").read_bytes())
 
-    b = p.chromium.launch(args=ARGS, **EXE)
+    b = p.chromium.launch(chromium_sandbox=True, args=ARGS, **EXE)
     ctx = b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
     ctx.add_init_script(CSP_HOOK)
     pg = ctx.new_page()
@@ -245,7 +245,7 @@ def test_headers(base, label, meta_csp):
 
 def test_hosted_browser(p, base, label):
     prof = tempfile.mkdtemp(prefix="gv-prof-")
-    ctx = p.chromium.launch_persistent_context(prof, args=ARGS, **EXE, viewport={"width": 1440, "height": 900})
+    ctx = p.chromium.launch_persistent_context(prof, chromium_sandbox=True, args=ARGS, **EXE, viewport={"width": 1440, "height": 900})
     ctx.add_init_script(CSP_HOOK)
     pg = ctx.new_page()
     pg.goto(base + "/app/")

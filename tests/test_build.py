@@ -7,7 +7,7 @@ Covers: CHANGELOG parsing with a leading '## Unreleased' block, scripts/release.
 scratch copy of the repo, and a full build (app footer, landing version/date/changelog in NL/EN/DE, CSP hashes).
 The browser end-to-end suite is tests/test_release.py (needs Playwright + Chromium).
 """
-import json, pathlib, re, shutil, subprocess, sys, tempfile, unittest
+import ast, json, pathlib, re, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -175,6 +175,21 @@ class FullBuild(unittest.TestCase):
 
     def test_landing_has_no_old_release_card(self):
         self.assertNotIn("relList", self.index)
+
+
+class RepoHygiene(unittest.TestCase):
+    def test_release_suite_launches_chromium_with_sandbox(self):
+        tree = ast.parse((ROOT / "tests/test_release.py").read_text(encoding="utf-8"))
+        launches = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                    and n.func.attr in ("launch", "launch_persistent_context")]
+        self.assertTrue(launches)
+        for call in launches:
+            sandbox = [k.value for k in call.keywords if k.arg == "chromium_sandbox"]
+            self.assertTrue(sandbox and ast.literal_eval(sandbox[0]) is True, f"line {call.lineno}: chromium_sandbox=True missing")
+
+    def test_readme_states_no_version(self):
+        # VERSION and CHANGELOG.md are the only places for it: a number in the README goes stale
+        self.assertNotRegex((ROOT / "README.md").read_text(encoding="utf-8"), r"\d+\.\d+\.\d+")
 
 
 if __name__ == "__main__":
