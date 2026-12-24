@@ -5,6 +5,17 @@ download page and uses its date as the (reproducible) timestamp of the release Z
 Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
 the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
 
+## Unreleased
+
+### nl
+- Privacyfix: bij een PNG- of WebP-afbeelding met doorzichtige delen kon in die delen een eerder geladen foto van dezelfde grootte verschijnen, ook in het geëxporteerde bestand. Doorzichtige delen worden nu wit. Heb je zulke afbeeldingen geëxporteerd, controleer die bestanden dan en exporteer ze opnieuw.
+
+### en
+- Privacy fix: with a PNG or WebP image that has transparent parts, an earlier photo of the same size could show up in those parts, also in the exported file. Transparent parts are now white. If you exported such images, check those files and export them again.
+
+### de
+- Datenschutz-Korrektur: Bei PNG- oder WebP-Bildern mit transparenten Bereichen konnte dort ein zuvor geladenes Foto gleicher Größe erscheinen, auch in der exportierten Datei. Transparente Bereiche sind jetzt weiß. Falls Sie solche Bilder exportiert haben, prüfen Sie diese Dateien und exportieren Sie sie erneut.
+
 ## 0.2.2 — 2026-12-13
 
 ### nl

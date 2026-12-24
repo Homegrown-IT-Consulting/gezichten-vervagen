@@ -993,8 +993,13 @@ const canvases = {};
 function getCanvas(key, w, h) {
   let c = canvases[key];
   if (!c) { const el = document.createElement('canvas'); c = canvases[key] = { canvas: el, ctx: el.getContext('2d', { willReadFrequently: false }) }; }
-  if (c.canvas.width !== w) c.canvas.width = w;
-  if (c.canvas.height !== h) c.canvas.height = h;
+  // Always assign the size, also when unchanged: that wipes the bitmap and the context state,
+  // so nothing of an earlier photo can show through transparent parts of the next one.
+  // The white fill is what transparent parts become (all output is JPEG, which has no alpha).
+  c.canvas.width = w;
+  c.canvas.height = h;
+  c.ctx.fillStyle = '#fff';
+  c.ctx.fillRect(0, 0, w, h);
   return c;
 }
 function positions(len, T, step) {
