@@ -34,5 +34,5 @@ python3 tests/test_release.py           # needs Python Playwright + Chromium; CA
 Licence: **EUPL-1.2** (`LICENSE`); © 2026 Homegrown IT Consulting. Third-party components keep their own
 licences: see `vendor/face-api/SOURCES.md` and the generated `THIRD-PARTY-NOTICES.txt`.
 
-Status: **v0.2.0, test version.** See `docs/DEPLOY.md` §0 for what to settle before public release
+Status: **test version.** See `docs/DEPLOY.md` §0 for what to settle before public release
 (address, licence, model licence check, manual tests).
