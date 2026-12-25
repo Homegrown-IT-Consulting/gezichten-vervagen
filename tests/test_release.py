@@ -63,6 +63,11 @@ def wait_model(pg):
     poll(pg, "typeof modelReady !== 'undefined' && (modelReady || modelError)")
     return pg.evaluate("modelReady")
 
+def click_export_zip(pg):
+    pg.click("#btn-export-zip")
+    if pg.is_visible("#ex-confirm"):   # the real photos may have uncertain or no faces
+        pg.click("#btn-cf-go")
+
 def load(pg, files, timeout=900000):
     pg.set_input_files("#in-files", [str(DATA / f) for f in files])
     poll(pg, "state.photos.length && state.photos.every(p => p.status==='done' || p.status==='error')", timeout)
@@ -124,7 +129,7 @@ def test_portable(p):
     pg.locator(".face").nth(0).click(); pg.locator(".face").nth(1).click()
     pg.click('.step-btn[data-step="export"]'); pg.wait_for_timeout(600)
     with pg.expect_download(timeout=300000) as dl:
-        pg.click("#btn-export-zip")
+        click_export_zip(pg)
     d = dl.value
     check("single export ZIP name", d.suggested_filename.startswith("vervaagd-") and "deel" not in d.suggested_filename, d.suggested_filename)
     z = zipfile.ZipFile(d.path())
@@ -137,7 +142,7 @@ def test_portable(p):
     pg.evaluate("CONFIG.zipPartBytes = 1")  # force one photo per part
     downloads = []
     pg.on("download", lambda dd: downloads.append(dd))
-    pg.click("#btn-export-zip")
+    click_export_zip(pg)
     poll(pg, "document.querySelector('#ex-status').classList.contains('success')", 300000)
     pg.wait_for_timeout(1500)
     names = sorted(dd.suggested_filename for dd in downloads)

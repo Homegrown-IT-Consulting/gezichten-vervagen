@@ -9,12 +9,15 @@ the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/R
 
 ### nl
 - Privacyfix: bij een PNG- of WebP-afbeelding met doorzichtige delen kon in die delen een eerder geladen foto van dezelfde grootte verschijnen, ook in het geëxporteerde bestand. Doorzichtige delen worden nu wit. Heb je zulke afbeeldingen geëxporteerd, controleer die bestanden dan en exporteer ze opnieuw.
+- Het exportscherm waarschuwt nu voor foto's waarop geen gezichten zijn gevonden en voor zichtbare twijfelgevallen. Een klik opent die foto's. Heb je niet aangevinkt dat je ze hebt gecontroleerd, dan vraagt de tool eerst om bevestiging; exporteren blijft altijd mogelijk.
 
 ### en
 - Privacy fix: with a PNG or WebP image that has transparent parts, an earlier photo of the same size could show up in those parts, also in the exported file. Transparent parts are now white. If you exported such images, check those files and export them again.
+- The export screen now warns about photos in which no faces were found and about uncertain faces that are still visible. A click opens those photos. If you have not ticked that you checked them, the tool asks for confirmation first; you can always export.
 
 ### de
 - Datenschutz-Korrektur: Bei PNG- oder WebP-Bildern mit transparenten Bereichen konnte dort ein zuvor geladenes Foto gleicher Größe erscheinen, auch in der exportierten Datei. Transparente Bereiche sind jetzt weiß. Falls Sie solche Bilder exportiert haben, prüfen Sie diese Dateien und exportieren Sie sie erneut.
+- Der Exportbildschirm warnt jetzt vor Fotos, auf denen keine Gesichter gefunden wurden, und vor unsicheren Gesichtern, die noch sichtbar sind. Ein Klick öffnet diese Fotos. Ist nicht angehakt, dass Sie sie geprüft haben, fragt das Tool vorher nach; exportieren können Sie immer.
 
 ## 0.2.2 — 2026-12-13
 

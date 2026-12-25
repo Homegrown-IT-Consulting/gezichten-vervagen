@@ -26,6 +26,7 @@ Tick per platform: **W** = Windows, **M** = macOS, **L** = Linux. Put an issue n
 | A13 | Save session → reload page → open session → load same photos: choices restored | | | | |
 | A14 | F12 → Console: only the 2 expected `wasm-eval` messages; Network: no requests while working | | | | |
 | A15 | Large export (e.g. 150+ phone photos) in Firefox/Safari: arrives in parts, browser asks to allow multiple downloads | | | | |
+| A16 | Export with a photo without faces and nothing ticked: warning, its link opens that photo, the dialog asks; "Toch exporteren" then works, also for "Opslaan in map" (folder picker opens) | | | | |
 
 ## B. Hosted version (after deploying)
 
