@@ -28,6 +28,7 @@ GitHub Releases and Cloudflare Pages. Setup: `docs/DEPLOY.md` §2a.
 ```bash
 python3 build.py --base-url https://your-address/
 python3 tests/test_browser.py           # transparent-image regression; Python Playwright + Chromium and Firefox
+python3 tests/test_export_check.py      # warning before exporting unchecked photos; Chromium and Firefox
 python3 tests/test_release.py           # needs Python Playwright + Chromium; CADDY=/path/to/caddy
 ```
 

@@ -263,6 +263,11 @@ input[type=range] { accent-color: var(--accent-fill); }
 .photo-wrap.preview { cursor: default; }
 .photo-wrap.preview .box { display: none; }
 .stage-msg { color: var(--sub); font-family: var(--mono); font-size: .8rem; }
+/* checking the photos named in the export warning */
+.check-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .45rem 1rem; font-size: .78rem; color: var(--warn-text); background: rgba(245,158,11,.1); border-bottom: 1px solid rgba(180,83,9,.3); }
+.check-bar span { font-weight: 700; margin-right: auto; }
+#view-photo.checking .photo-wrap img { max-height: calc(100vh - 235px); }
+#view-photo.check-low .box.is-low:not(.is-blur) { border-color: var(--warn); border-width: 4px; }
 
 /* ---------- 03 export ---------- */
 #screen-export { overflow-y: auto; justify-content: center; }
@@ -295,6 +300,8 @@ input[type=range] { accent-color: var(--accent-fill); }
 .preview-box canvas { max-width: 100%; display: block; }
 .preview-note { font-size: .74rem; color: var(--dim); margin-top: .5rem; }
 .warn-list { margin-top: .6rem; font-size: .78rem; color: var(--warn); }
+.ex-check button[data-check] { display: block; margin-top: .4rem; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+.ex-check .check { color: inherit; }
 
 /* ---------- notices ---------- */
 .notice {
@@ -481,6 +488,11 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
           <button class="btn sm" id="btn-none-blur" data-i18n="btn_none_blur">Niets vervagen</button>
           <button class="btn sm" id="btn-preview" aria-pressed="false" data-i18n="btn_preview">Voorbeeld tonen</button>
         </div>
+        <div class="check-bar hidden" id="check-bar">
+          <span id="check-text"></span>
+          <button class="btn sm" id="btn-check-all" data-i18n="btn_check_all">Alle foto's tonen</button>
+          <button class="btn sm primary" id="btn-check-back" data-i18n="btn_check_back">Terug naar exporteren →</button>
+        </div>
         <div class="stage" id="stage">
           <div class="stage-msg" data-i18n="no_photo">Geen foto geselecteerd</div>
         </div>
@@ -517,6 +529,12 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
           <div class="form-title" data-i18n="ex_summary">Overzicht</div>
           <div class="summary" id="ex-summary"></div>
           <div class="warn-list" id="ex-warn"></div>
+          <div class="notice warn ex-check hidden" id="ex-check">
+            <b data-i18n="chk_title">Controleer vóór het exporteren</b>
+            <button type="button" data-check="none" id="chk-none"></button>
+            <button type="button" data-check="low" id="chk-low"></button>
+            <label class="check"><input type="checkbox" id="chk-done"><span data-i18n="chk_done">Ik heb deze foto's gecontroleerd</span></label>
+          </div>
           <div class="export-actions">
             <button class="btn primary" id="btn-export-dir" data-i18n="btn_export_dir">Opslaan in map…</button>
             <button class="btn" id="btn-export-zip" data-i18n="btn_export_zip">Download als ZIP</button>
@@ -557,6 +575,13 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
     <a id="hg-lic-third" target="_blank" rel="noopener noreferrer" data-i18n="hg_lic_third">Licenties van onderdelen</a>
   </div>
   <button type="button" class="btn sm" id="btn-hg-close" data-i18n="hg_close">Sluiten</button>
+</dialog>
+<dialog class="hg-dialog" id="ex-confirm" aria-labelledby="ex-confirm-t" aria-describedby="ex-confirm-p">
+  <h2 id="ex-confirm-t" data-i18n="cf_title">Exporteren zonder controle?</h2>
+  <p id="ex-confirm-p"></p>
+  <p data-i18n="cf_text">Een gemist gezicht blijft herkenbaar in de geëxporteerde foto.</p>
+  <button type="button" class="btn sm" id="btn-cf-back" data-i18n="cf_back">Terug</button>
+  <button type="button" class="btn sm" id="btn-cf-go" data-i18n="cf_go">Toch exporteren</button>
 </dialog>
 <div id="toasts"></div>
 
@@ -639,6 +664,12 @@ const I18N = {
     ex_ready: 'Klaar om te exporteren', ex_busy: (i, n) => `Exporteren… ${i}/${n}`,
     ex_done_dir: (n, d) => `${n} foto's opgeslagen in de map "${d}"`, ex_done_zip: n => `${n} foto's in ZIP gedownload`,
     ex_fail: 'Export mislukt: ',
+    chk_title: 'Controleer vóór het exporteren', chk_done: "Ik heb deze foto's gecontroleerd",
+    chk_none: n => n === 1 ? '1 foto zonder gevonden gezichten' : `${n} foto's zonder gevonden gezichten`,
+    chk_low: (n, k) => `${n === 1 ? '1 zichtbaar twijfelgeval' : `${n} zichtbare twijfelgevallen`} in ${k === 1 ? '1 foto' : `${k} foto's`}`,
+    checking_none: "Controle: foto's zonder gevonden gezichten", checking_low: "Controle: foto's met zichtbare twijfelgevallen (dikke oranje rand)",
+    btn_check_all: "Alle foto's tonen", btn_check_back: 'Terug naar exporteren →',
+    cf_title: 'Exporteren zonder controle?', cf_text: 'Een gemist gezicht blijft herkenbaar in de geëxporteerde foto.', cf_back: 'Terug', cf_go: 'Toch exporteren',
     ses_title: 'Later verder?', ses_text: 'Sla een sessiebestand op met alle keuzes. Daarin staan alleen bestandsnamen en coördinaten, geen beelden. Open het later samen met dezelfde foto\'s.',
     btn_save_session: 'Sessie opslaan',
     pv_title: 'Voorbeeld', pv_none: 'Nog geen vervaagde gezichten', pv_note: 'Voorbeeld op verkleinde foto. De export gebruikt de volledige resolutie.', btn_pv_next: 'Volgende vervaagde foto',
@@ -714,6 +745,12 @@ const I18N = {
     ex_ready: 'Ready to export', ex_busy: (i, n) => `Exporting… ${i}/${n}`,
     ex_done_dir: (n, d) => `${n} photos saved in folder "${d}"`, ex_done_zip: n => `${n} photos downloaded as ZIP`,
     ex_fail: 'Export failed: ',
+    chk_title: 'Check before exporting', chk_done: 'I have checked these photos',
+    chk_none: n => n === 1 ? '1 photo with no faces found' : `${n} photos with no faces found`,
+    chk_low: (n, k) => `${n === 1 ? '1 uncertain face still visible' : `${n} uncertain faces still visible`} in ${k === 1 ? '1 photo' : `${k} photos`}`,
+    checking_none: 'Checking: photos with no faces found', checking_low: 'Checking: photos with visible uncertain faces (thick orange outline)',
+    btn_check_all: 'Show all photos', btn_check_back: 'Back to export →',
+    cf_title: 'Export without checking?', cf_text: 'A missed face stays recognisable in the exported photo.', cf_back: 'Back', cf_go: 'Export anyway',
     ses_title: 'Continue later?', ses_text: 'Save a session file with all choices. It contains only file names and coordinates, no images. Open it later together with the same photos.',
     btn_save_session: 'Save session',
     pv_title: 'Preview', pv_none: 'No blurred faces yet', pv_note: 'Preview on a downscaled photo. The export uses full resolution.', btn_pv_next: 'Next blurred photo',
@@ -789,6 +826,12 @@ const I18N = {
     ex_ready: 'Bereit zum Export', ex_busy: (i, n) => `Exportiere… ${i}/${n}`,
     ex_done_dir: (n, d) => `${n} Fotos im Ordner „${d}“ gespeichert`, ex_done_zip: n => `${n} Fotos als ZIP heruntergeladen`,
     ex_fail: 'Export fehlgeschlagen: ',
+    chk_title: 'Vor dem Export prüfen', chk_done: 'Ich habe diese Fotos geprüft',
+    chk_none: n => n === 1 ? '1 Foto ohne gefundene Gesichter' : `${n} Fotos ohne gefundene Gesichter`,
+    chk_low: (n, k) => `${n === 1 ? '1 unsicheres Gesicht noch sichtbar' : `${n} unsichere Gesichter noch sichtbar`} in ${k === 1 ? '1 Foto' : `${k} Fotos`}`,
+    checking_none: 'Prüfung: Fotos ohne gefundene Gesichter', checking_low: 'Prüfung: Fotos mit sichtbaren unsicheren Gesichtern (dicker orangefarbener Rand)',
+    btn_check_all: 'Alle Fotos zeigen', btn_check_back: 'Zurück zum Export →',
+    cf_title: 'Ohne Prüfung exportieren?', cf_text: 'Ein übersehenes Gesicht bleibt im exportierten Foto erkennbar.', cf_back: 'Zurück', cf_go: 'Trotzdem exportieren',
     ses_title: 'Später weitermachen?', ses_text: 'Speichern Sie eine Sitzungsdatei mit allen Auswahlen. Sie enthält nur Dateinamen und Koordinaten, keine Bilder. Öffnen Sie sie später zusammen mit denselben Fotos.',
     btn_save_session: 'Sitzung speichern',
     pv_title: 'Vorschau', pv_none: 'Noch keine verpixelten Gesichter', pv_note: 'Vorschau auf verkleinertem Foto. Der Export verwendet die volle Auflösung.', btn_pv_next: 'Nächstes verpixeltes Foto',
@@ -852,7 +895,9 @@ const state = {
   filter: 'all',
   previewMode: false,
   dirty: false,
+  check: null,         // {kind:'none'|'low', ids:[photo ids]} while checking photos from the export screen
 };
+const confirmed = new Set(); // warning items the user has ticked as checked
 const files = new Map();     // photo id -> File
 let pendingSession = null;   // session loaded before photos
 let modelReady = false, modelError = null, backendName = '';
@@ -954,6 +999,7 @@ function addFiles(list) {
   if (dupes) toast(t('t_dupes', dupes), 'info');
   if (state.current < 0 && state.photos.length) state.current = 0;
   $$('.step-btn[data-step="review"], .step-btn[data-step="export"]').forEach(b => b.disabled = false);
+  endCheck();
   renderGrid(); renderStrip(); recalc();
   goStep('review');
   processQueue();
@@ -1151,8 +1197,9 @@ function updateProgress() {
 /* ============================================================
    rendering — grid view
    ============================================================ */
+const isLow = f => f.source === 'auto' && f.score < CONFIG.lowScore;
 function faceCardHtml(p, f) {
-  const low = f.source === 'auto' && f.score < CONFIG.lowScore;
+  const low = isLow(f);
   const cls = ['face', f.blur && 'is-blur', low && 'is-low', f.source === 'manual' && 'is-manual'].filter(Boolean).join(' ');
   const tag = f.source === 'manual' ? `<span class="tag">${t('tag_manual')}</span>`
     : `<span class="tag${low ? ' low' : ''}">${Math.round(f.score * 100)}</span>`;
@@ -1196,7 +1243,7 @@ function matchFilter(f) {
   switch (state.filter) {
     case 'blur': return f.blur;
     case 'open': return !f.blur;
-    case 'low': return f.source === 'auto' && f.score < CONFIG.lowScore;
+    case 'low': return isLow(f);
     case 'manual': return f.source === 'manual';
     default: return true;
   }
@@ -1218,8 +1265,17 @@ function stripItemInner(p) {
     ${p.status === 'done' ? `<span class="badge${nb ? ' b' : ''}">${nb ? nb + '/' : ''}${p.faces.length}</span>` : ''}`;
 }
 function renderStrip() {
-  $('#strip').innerHTML = state.photos.map((p, i) =>
+  $('#strip').innerHTML = navList().map(i => [state.photos[i], i]).map(([p, i]) =>
     `<button class="strip-item${i === state.current ? ' active' : ''}" id="st-${p.id}" data-i="${i}" title="${esc(p.name)}">${stripItemInner(p)}</button>`).join('');
+}
+// indexes of the photos the photo view walks through
+function navList() {
+  const all = state.photos.map((p, i) => i);
+  return state.check ? all.filter(i => state.check.ids.includes(state.photos[i].id)) : all;
+}
+function stepPhoto(d) {
+  const list = navList(), i = list[list.indexOf(state.current) + d];
+  if (i !== undefined) { state.current = i; renderStage(); }
 }
 function renderStripItem(p) {
   const el = document.getElementById('st-' + p.id); if (el) el.innerHTML = stripItemInner(p);
@@ -1228,14 +1284,20 @@ function curPhoto() { return state.photos[state.current] || null; }
 function renderStageMeta() {
   const p = curPhoto();
   $('#ph-title').textContent = p ? p.name : '—';
-  $('#ph-count').textContent = p ? `${state.current + 1} ${t('of')} ${state.photos.length}` : '';
-  $('#btn-prev').disabled = !p || state.current <= 0;
-  $('#btn-next').disabled = !p || state.current >= state.photos.length - 1;
+  const list = navList(), k = list.indexOf(state.current);
+  $('#ph-count').textContent = p ? `${k + 1} ${t('of')} ${list.length}` : '';
+  $('#btn-prev').disabled = !p || k <= 0;
+  $('#btn-next').disabled = !p || k >= list.length - 1;
+  const kind = state.check && state.check.kind;
+  $('#check-bar').classList.toggle('hidden', !kind);
+  $('#check-text').textContent = kind ? t('checking_' + kind) : '';
+  $('#view-photo').classList.toggle('checking', !!kind);
+  $('#view-photo').classList.toggle('check-low', kind === 'low');
   $('#btn-prev').setAttribute('aria-label', t('prev'));
   $('#btn-next').setAttribute('aria-label', t('next'));
 }
 function boxHtml(f) {
-  const cls = ['box', f.blur && 'is-blur', f.source === 'manual' && 'is-manual', f.id === selectedFid && 'sel'].filter(Boolean).join(' ');
+  const cls = ['box', f.blur && 'is-blur', f.source === 'manual' && 'is-manual', isLow(f) && 'is-low', f.id === selectedFid && 'sel'].filter(Boolean).join(' ');
   return `<div class="${cls}" data-f="${f.id}" style="left:${f.x * 100}%;top:${f.y * 100}%;width:${f.w * 100}%;height:${f.h * 100}%"><button class="x" data-del="${f.id}" aria-label="remove">×</button></div>`;
 }
 async function renderStage() {
@@ -1249,7 +1311,7 @@ async function renderStage() {
   if (curPhoto() !== p) return; // user moved on during async render
   if (!p.faces.some(f => f.id === selectedFid)) selectedFid = null;
   stage.innerHTML = `<div class="photo-wrap${state.previewMode ? ' preview' : ''}" id="photo-wrap"><img src="${src}" alt="">${p.faces.map(boxHtml).join('')}</div>`;
-  $$('#strip .strip-item').forEach((el, i) => el.classList.toggle('active', i === state.current));
+  $$('#strip .strip-item').forEach(el => el.classList.toggle('active', +el.dataset.i === state.current));
   const act = document.getElementById('st-' + p.id); if (act) act.scrollIntoView({ block: 'nearest' });
 }
 let previewCache = { key: '', url: '' };
@@ -1380,10 +1442,56 @@ function renderExportSummary() {
   if (errs) warns.push(t('warn_err', errs));
   if (settings().mode === 'blur') warns.push(t('warn_blur_mode'));
   $('#ex-warn').innerHTML = warns.map(esc).join('<br>');
+  renderExportCheck();
   $('#btn-export-dir').disabled = !list.length || !!pending || !window.showDirectoryPicker;
   $('#btn-export-zip').disabled = !list.length || !!pending;
   if (!window.showDirectoryPicker) $('#btn-export-dir').classList.add('hidden');
 }
+// What in the export may still show a face that nobody looked at.
+function concerns() {
+  const list = exportList();
+  const none = list.filter(p => !p.faces.length);
+  const low = list.filter(p => p.faces.some(f => isLow(f) && !f.blur));
+  const lowFaces = low.flatMap(p => p.faces.filter(f => isLow(f) && !f.blur));
+  return { none, low, lowFaces, keys: [...none, ...lowFaces].map(x => x.id) };
+}
+// the tick holds while nothing new turns up; blurring a face afterwards does not undo it
+const unchecked = c => c.keys.some(key => !confirmed.has(key));
+function warningText(c) {
+  return [c.none.length && t('chk_none', c.none.length), c.lowFaces.length && t('chk_low', c.lowFaces.length, c.low.length)].filter(Boolean);
+}
+function renderExportCheck() {
+  const c = concerns();
+  $('#ex-check').classList.toggle('hidden', !c.keys.length);
+  $('#chk-none').classList.toggle('hidden', !c.none.length);
+  $('#chk-low').classList.toggle('hidden', !c.lowFaces.length);
+  $('#chk-none').textContent = c.none.length ? t('chk_none', c.none.length) + ' →' : '';
+  $('#chk-low').textContent = c.lowFaces.length ? t('chk_low', c.lowFaces.length, c.low.length) + ' →' : '';
+  $('#chk-done').checked = !!c.keys.length && !unchecked(c);
+}
+function openCheck(kind) {
+  const ids = concerns()[kind].map(p => p.id);
+  if (!ids.length) return;
+  state.check = { kind, ids };
+  state.current = state.photos.findIndex(p => p.id === ids[0]);
+  state.previewMode = false; updatePreviewBtn();
+  renderStrip(); setView('photo'); goStep('review');
+}
+function endCheck() {
+  if (!state.check) return;
+  state.check = null;
+  renderStrip(); renderStageMeta();
+}
+// Ask first when the warning is not ticked. The dialog button is a fresh click, which the folder picker needs.
+let confirmTarget = null;
+function requestExport(target) {
+  const c = concerns();
+  if (!unchecked(c)) { exportTo(target); return; }
+  confirmTarget = target;
+  $('#ex-confirm-p').textContent = warningText(c).join(' · ');
+  const d = $('#ex-confirm'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function closeConfirm() { const d = $('#ex-confirm'); if (d.close) d.close(); else d.removeAttribute('open'); }
 function setExStatus(type, text) {
   $('#ex-status').className = 'status-bar ' + type;
   $('#ex-status-text').textContent = text;
@@ -1590,6 +1698,7 @@ function loadSession(text) {
   if (typeof st.exportAll === 'boolean') $('#ex-all').checked = st.exportAll;
   updateRangeLabels();
   pendingSession = { photos: data.photos, matched: 0 };
+  confirmed.clear(); // other choices: ask again
   // photos already loaded? re-apply now and regenerate their face crops
   let applied = 0;
   for (const p of state.photos) {
@@ -1607,10 +1716,11 @@ function loadSession(text) {
 function goStep(step) {
   $$('.step-btn').forEach(b => b.classList.toggle('active', b.dataset.step === step));
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + step));
-  if (step === 'export') { renderExportSummary(); renderExportPreview(); }
+  if (step === 'export') { endCheck(); renderExportSummary(); renderExportPreview(); }
   if (step === 'review' && state.view === 'photo') renderStage();
 }
 function setView(v) {
+  if (v !== 'photo') endCheck();
   state.view = v;
   $$('.seg button[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   $('#view-photo').classList.toggle('active', v === 'photo');
@@ -1656,8 +1766,10 @@ $('#set-score').addEventListener('input', updateRangeLabels);
 $$('#ex-mode input').forEach(r => r.addEventListener('change', () => { renderExportSummary(); renderExportPreview(); }));
 $('#ex-all').addEventListener('change', renderExportSummary);
 $('#btn-pv-next').addEventListener('click', () => renderExportPreview(true));
-$('#btn-export-dir').addEventListener('click', () => exportTo('dir'));
-$('#btn-export-zip').addEventListener('click', () => exportTo('zip'));
+$('#btn-export-dir').addEventListener('click', () => requestExport('dir'));
+$('#btn-export-zip').addEventListener('click', () => requestExport('zip'));
+$('#btn-cf-back').addEventListener('click', closeConfirm);
+$('#btn-cf-go').addEventListener('click', () => { closeConfirm(); exportTo(confirmTarget); });
 $('#btn-save-session').addEventListener('click', saveSession);
 $('#btn-to-export').addEventListener('click', () => goStep('export'));
 
@@ -1698,8 +1810,14 @@ $('#view-grid').addEventListener('click', e => {
 
 // photo view
 $('#strip').addEventListener('click', e => { const it = e.target.closest('.strip-item'); if (it) { state.current = +it.dataset.i; renderStage(); } });
-$('#btn-prev').addEventListener('click', () => { if (state.current > 0) { state.current--; renderStage(); } });
-$('#btn-next').addEventListener('click', () => { if (state.current < state.photos.length - 1) { state.current++; renderStage(); } });
+$('#btn-prev').addEventListener('click', () => stepPhoto(-1));
+$('#btn-next').addEventListener('click', () => stepPhoto(1));
+$('#btn-check-all').addEventListener('click', () => { endCheck(); renderStage(); });
+$('#btn-check-back').addEventListener('click', () => goStep('export'));
+$('#ex-check').addEventListener('click', e => { const b = e.target.closest('[data-check]'); if (b) openCheck(b.dataset.check); });
+$('#chk-done').addEventListener('change', e => {
+  for (const key of concerns().keys) { if (e.target.checked) confirmed.add(key); else confirmed.delete(key); }
+});
 $('#btn-preview').addEventListener('click', () => { state.previewMode = !state.previewMode; updatePreviewBtn(); renderStage(); });
 function bulk(val) {
   const p = curPhoto(); if (!p) return;
