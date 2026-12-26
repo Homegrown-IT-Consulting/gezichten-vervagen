@@ -9,14 +9,26 @@ the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/R
 
 ### nl
 - Privacyfix: bij een PNG- of WebP-afbeelding met doorzichtige delen kon in die delen een eerder geladen foto van dezelfde grootte verschijnen, ook in het geëxporteerde bestand. Doorzichtige delen worden nu wit. Heb je zulke afbeeldingen geëxporteerd, controleer die bestanden dan en exporteer ze opnieuw.
+- Ongedaan maken (knop of Ctrl/Cmd+Z) voor het vervagen, verwijderen en tekenen van kaders en voor "Alles vervagen"/"Niets vervagen".
+- Een foto kan uit de set worden verwijderd; de beeldgegevens worden vrijgegeven.
+- "Opnieuw zoeken" per foto en voor alle foto's, met andere grondigheid of gevoeligheid. Handmatige kaders, vervaagde gezichten en je keuzes blijven behouden.
+- Een beschadigd sessiebestand kan geen gezicht meer zichtbaar laten dat als vervaagd telt: ongeldige gegevens worden gemeld, de foto wordt opnieuw doorzocht en bij het exporteren om controle gevraagd. Kan een gezicht niet worden vervaagd, dan stopt de export met een melding.
 - Het exportscherm waarschuwt nu voor foto's waarop geen gezichten zijn gevonden en voor zichtbare twijfelgevallen. Een klik opent die foto's. Heb je niet aangevinkt dat je ze hebt gecontroleerd, dan vraagt de tool eerst om bevestiging; exporteren blijft altijd mogelijk.
 
 ### en
 - Privacy fix: with a PNG or WebP image that has transparent parts, an earlier photo of the same size could show up in those parts, also in the exported file. Transparent parts are now white. If you exported such images, check those files and export them again.
+- Undo (button or Ctrl/Cmd+Z) for blurring, removing and drawing boxes and for "Blur all"/"Blur none".
+- A photo can be removed from the set; its image data is released.
+- "Search again" for one photo or all photos, with another thoroughness or sensitivity. Hand-drawn boxes, blurred faces and your choices are kept.
+- A damaged session file can no longer leave a face visible that counts as blurred: invalid data is reported, the photo is searched again and the export asks you to check it. If a face cannot be blurred, the export stops with a message.
 - The export screen now warns about photos in which no faces were found and about uncertain faces that are still visible. A click opens those photos. If you have not ticked that you checked them, the tool asks for confirmation first; you can always export.
 
 ### de
 - Datenschutz-Korrektur: Bei PNG- oder WebP-Bildern mit transparenten Bereichen konnte dort ein zuvor geladenes Foto gleicher Größe erscheinen, auch in der exportierten Datei. Transparente Bereiche sind jetzt weiß. Falls Sie solche Bilder exportiert haben, prüfen Sie diese Dateien und exportieren Sie sie erneut.
+- Rückgängig (Schaltfläche oder Strg/Cmd+Z) für das Verpixeln, Löschen und Aufziehen von Rahmen und für „Alle verpixeln“/„Keine verpixeln“.
+- Ein Foto kann aus dem Satz entfernt werden; die Bilddaten werden freigegeben.
+- „Neu suchen“ pro Foto oder für alle Fotos, mit anderer Gründlichkeit oder Empfindlichkeit. Manuelle Rahmen, verpixelte Gesichter und Ihre Auswahl bleiben erhalten.
+- Eine beschädigte Sitzungsdatei kann kein Gesicht mehr sichtbar lassen, das als verpixelt zählt: Ungültige Daten werden gemeldet, das Foto wird neu durchsucht und beim Export zur Prüfung vorgelegt. Lässt sich ein Gesicht nicht verpixeln, bricht der Export mit einer Meldung ab.
 - Der Exportbildschirm warnt jetzt vor Fotos, auf denen keine Gesichter gefunden wurden, und vor unsicheren Gesichtern, die noch sichtbar sind. Ein Klick öffnet diese Fotos. Ist nicht angehakt, dass Sie sie geprüft haben, fragt das Tool vorher nach; exportieren können Sie immer.
 
 ## 0.2.2 — 2026-12-13

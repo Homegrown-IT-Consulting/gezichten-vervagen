@@ -173,10 +173,12 @@ input[type=range] { accent-color: var(--accent-fill); }
 .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
 .chip { border: 1px solid var(--border); background: none; border-radius: 999px; padding: .22rem .7rem; font-size: .74rem; color: var(--sub); }
 .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft2); font-weight: 700; }
-.toolbar .spacer { flex: 1; }
+.toolbar .spacer { display: none; }
 .size-ctl { display: flex; align-items: center; gap: .45rem; color: var(--dim); font-size: .74rem; }
 .size-ctl input { width: 110px; }
 .hint-line { font-size: .74rem; color: var(--dim); }
+/* the help text wraps in the space that is left, instead of pushing the buttons to a second row */
+.toolbar .hint-line { flex: 1 1 16rem; min-width: 0; text-align: right; }
 .hint-line kbd, .kbd { font-family: var(--mono); font-size: .68rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; color: var(--sub); }
 
 .view { flex: 1; min-height: 0; display: none; }
@@ -188,8 +190,10 @@ input[type=range] { accent-color: var(--accent-fill); }
 .sec-head .name { font-family: var(--mono); font-size: .76rem; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
 .sec-head .meta { font-family: var(--mono); font-size: .7rem; color: var(--dim); }
 .sec-head .meta .b { color: var(--blur); }
-.sec-head .open { margin-left: auto; background: none; border: none; color: var(--accent); font-size: .74rem; font-weight: 600; }
-.sec-head .open:hover { text-decoration: underline; }
+.sec-head .open { margin-left: auto; background: none; border: none; color: var(--accent); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.sec-head .open:hover, .sec-head .act:hover { text-decoration: underline; }
+.sec-head .act { background: none; border: none; color: var(--sub); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.sec-note { font-size: .76rem; color: var(--warn-text); margin-bottom: .4rem; }
 .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr)); gap: .55rem; }
 .face {
   position: relative; aspect-ratio: 1; border-radius: 9px; overflow: hidden;
@@ -361,6 +365,11 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
   .brand svg { width: 26px; height: 26px; }
   .load-wrap, .export-wrap { padding: 1.5rem 1rem 2rem; }
   .toolbar { padding: .5rem .75rem; }
+  .sec-head { flex-wrap: wrap; }
+  /* phones: the bars wrap to several rows; scroll the screen rather than squeezing the photo */
+  #screen-review.active { overflow-y: auto; }
+  #view-photo.active { flex: 1 0 540px; }
+  .toolbar .hint-line { flex-basis: 100%; text-align: left; }
 }
 </style>
 </head>
@@ -470,6 +479,8 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
       <span class="hint-line" id="hint-grid" data-i18n-html="hint_grid">Klik op een gezicht om het te vervagen.</span>
       <span class="hint-line hidden" id="hint-photo" data-i18n-html="hint_photo">Klik = vervagen · × of <kbd>Del</kbd> = kader weg · sleep = gemist gezicht toevoegen · <kbd>←</kbd><kbd>→</kbd> foto · <kbd>V</kbd> voorbeeld</span>
       <label class="size-ctl" id="size-ctl"><span aria-hidden="true">▫</span><input type="range" id="thumb-size" min="72" max="200" value="112" aria-label="Thumbnail size"><span aria-hidden="true">▣</span></label>
+      <button class="btn sm" id="btn-undo" data-i18n="btn_undo" disabled>Ongedaan maken</button>
+      <button class="btn sm" id="btn-search-all" data-i18n="btn_search_all" disabled>Alles opnieuw zoeken</button>
       <button class="btn sm primary" id="btn-to-export" data-i18n="btn_to_export">Naar exporteren →</button>
     </div>
 
@@ -487,6 +498,8 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
           <button class="btn sm" id="btn-all-blur" data-i18n="btn_all_blur">Alles vervagen</button>
           <button class="btn sm" id="btn-none-blur" data-i18n="btn_none_blur">Niets vervagen</button>
           <button class="btn sm" id="btn-preview" aria-pressed="false" data-i18n="btn_preview">Voorbeeld tonen</button>
+          <button class="btn sm" id="btn-search" data-i18n="btn_search" disabled>Opnieuw zoeken</button>
+          <button class="btn sm danger" id="btn-remove" data-i18n="btn_remove" disabled>Foto verwijderen</button>
         </div>
         <div class="check-bar hidden" id="check-bar">
           <span id="check-text"></span>
@@ -533,6 +546,7 @@ dialog.hg-dialog .hg-dlinks a { color: var(--accent); }
             <b data-i18n="chk_title">Controleer vóór het exporteren</b>
             <button type="button" data-check="none" id="chk-none"></button>
             <button type="button" data-check="low" id="chk-low"></button>
+            <button type="button" data-check="review" id="chk-review"></button>
             <label class="check"><input type="checkbox" id="chk-done"><span data-i18n="chk_done">Ik heb deze foto's gecontroleerd</span></label>
           </div>
           <div class="export-actions">
@@ -629,19 +643,19 @@ const I18N = {
     model_loading: 'Detectiemodel laden…', model_ready: 'Detectiemodel klaar', model_err: 'Detectiemodel kon niet laden',
     set_quality: 'Grondigheid',
     q_fast: 'Snel — portretten, kleine groepen', q_normal: "Normaal — groepsfoto's, evenementen", q_thorough: 'Grondig — grote groepen, verre gezichten',
-    set_quality_hint: 'Grondiger vindt kleinere gezichten, maar duurt langer.',
+    set_quality_hint: 'Grondiger vindt kleinere gezichten, maar duurt langer. Geldt voor foto\'s die je hierna toevoegt; gebruik bij geladen foto\'s "Opnieuw zoeken" (stap 02).',
     set_default: 'Nieuw gevonden gezichten',
     d_keep: 'Zichtbaar laten — ik kies wie vervaagd wordt', d_blur: 'Vervagen — ik kies wie zichtbaar mag zijn',
     set_default_hint: 'Kies wat de minste klikken kost.',
-    set_score: 'Gevoeligheid', set_score_hint: 'Lager = meer gezichten gevonden (ook meer valse treffers).',
+    set_score: 'Gevoeligheid', set_score_hint: 'Lager = meer gezichten gevonden (ook meer valse treffers). Geldt ook pas na "Opnieuw zoeken" voor al geladen foto\'s.',
     i1_t: 'Alles blijft lokaal', i1_p: "Foto's worden in deze browser verwerkt. Er is geen server en geen upload; de tool werkt ook zonder internet.",
     i2_t: 'Detectie, geen herkenning', i2_p: 'De tool vindt waar gezichten staan, maar weet niet wíe dat is. Een mens beslist welk gezicht vervaagd wordt.',
     i3_t: 'Schone export', i3_p: "Geëxporteerde foto's krijgen een onomkeerbaar mozaïek en verliezen hun metadata, zoals GPS-locatie en cameragegevens.",
     legal: '<b>Let op:</b> deze tool vervangt geen toestemmings- of privacybeleid (AVG). Controleer altijd het eindresultaat, en houd de lijst van personen zonder toestemming buiten deze tool (bijvoorbeeld in je eigen administratie).',
     v_grid: 'Gezichtenraster', v_photo: 'Per foto',
     f_all: 'Alle', f_blur: 'Vervaagd', f_open: 'Zichtbaar', f_low: 'Twijfelgevallen', f_manual: 'Handmatig',
-    hint_grid: 'Klik op een gezicht om het te vervagen.',
-    hint_photo: 'Klik = vervagen · × of <kbd>Del</kbd> = kader weg · sleep = gemist gezicht toevoegen · <kbd>←</kbd><kbd>→</kbd> foto · <kbd>V</kbd> voorbeeld',
+    hint_grid: 'Klik op een gezicht om het te vervagen. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> = ongedaan maken',
+    hint_photo: 'Klik = vervagen · × of <kbd>Del</kbd> = kader weg · sleep = gemist gezicht toevoegen · <kbd>←</kbd><kbd>→</kbd> foto · <kbd>V</kbd> voorbeeld · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> ongedaan maken',
     btn_to_export: 'Naar exporteren →',
     btn_all_blur: 'Alles vervagen', btn_none_blur: 'Niets vervagen', btn_preview: 'Voorbeeld tonen', btn_preview_off: 'Kaders tonen',
     no_photo: 'Geen foto geselecteerd',
@@ -683,6 +697,15 @@ const I18N = {
     backend: b => `rekenen via ${b === 'webgl' ? 'GPU (WebGL)' : 'CPU (traag)'}`,
     unsaved: 'Je hebt keuzes die nog niet geëxporteerd of opgeslagen zijn.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
+    btn_undo: 'Ongedaan maken', btn_search: 'Opnieuw zoeken', btn_search_all: 'Alles opnieuw zoeken', btn_remove: 'Foto verwijderen',
+    rm_confirm: n => `"${n}" uit de set verwijderen? De keuzes voor deze foto gaan verloren. Het bestand op je computer blijft staan.`,
+    t_searched: n => n === 1 ? 'Opnieuw gezocht: 1 nieuw gezicht' : `Opnieuw gezocht: ${n} nieuwe gezichten`,
+    t_search_fail: n => `Opnieuw zoeken mislukt voor ${n}; de bestaande keuzes zijn behouden`,
+    t_session_damaged: n => `Sessiegegevens beschadigd voor ${n}. Gezichten worden opnieuw gezocht; controleer deze foto's.`,
+    sec_review: '⚠ De sessiegegevens van deze foto waren beschadigd. Controleer de gezichten.',
+    chk_review: n => n === 1 ? '1 foto met beschadigde sessiegegevens' : `${n} foto's met beschadigde sessiegegevens`,
+    checking_review: "Controle: foto's met beschadigde sessiegegevens",
+    err_face: n => `Een gezicht in ${n} kan niet worden vervaagd (ongeldige positie). Verwijder het kader en teken het opnieuw.`,
     of: 'van', prev: 'Vorige', next: 'Volgende',
     notice_browser: mb => `<b>Deze browser kan niet "Opslaan in map".</b> De tool werkt gewoon; je export komt als ZIP-download (grote sets in delen van max. ${mb} MB). Voor de beste ervaring gebruik je Chrome, Edge of Brave.`,
     notice_cpu: '<b>Geen grafische versnelling beschikbaar.</b> Gezichten zoeken werkt, maar duurt veel langer. Zet hardwareversnelling aan in je browserinstellingen, of probeer Chrome of Edge.',
@@ -710,19 +733,19 @@ const I18N = {
     model_loading: 'Loading detection model…', model_ready: 'Detection model ready', model_err: 'Detection model failed to load',
     set_quality: 'Thoroughness',
     q_fast: 'Fast — portraits, small groups', q_normal: 'Normal — group photos, events', q_thorough: 'Thorough — large groups, distant faces',
-    set_quality_hint: 'More thorough finds smaller faces but takes longer.',
+    set_quality_hint: 'More thorough finds smaller faces but takes longer. Applies to photos you add from now on; for loaded photos use "Search again" (step 02).',
     set_default: 'Newly found faces',
     d_keep: 'Keep visible — I pick who gets blurred', d_blur: 'Blur — I pick who may be visible',
     set_default_hint: 'Pick whichever needs the fewest clicks.',
-    set_score: 'Sensitivity', set_score_hint: 'Lower = more faces found (and more false hits).',
+    set_score: 'Sensitivity', set_score_hint: 'Lower = more faces found (and more false hits). For loaded photos this also applies after "Search again".',
     i1_t: 'Everything stays local', i1_p: 'Photos are processed in this browser. No server, no upload; it works without internet.',
     i2_t: 'Detection, not recognition', i2_p: 'The tool finds where faces are but has no idea who they are. A person decides which face gets blurred.',
     i3_t: 'Clean export', i3_p: 'Exported photos get an irreversible mosaic and lose their metadata, such as GPS location and camera details.',
     legal: '<b>Note:</b> this tool does not replace a consent or privacy policy (GDPR). Always check the result, and keep the list of people without consent outside this tool (e.g. in your own administration).',
     v_grid: 'Face grid', v_photo: 'Per photo',
     f_all: 'All', f_blur: 'Blurred', f_open: 'Visible', f_low: 'Uncertain', f_manual: 'Manual',
-    hint_grid: 'Click a face to blur it.',
-    hint_photo: 'Click = blur · × or <kbd>Del</kbd> = remove box · drag = add a missed face · <kbd>←</kbd><kbd>→</kbd> photo · <kbd>V</kbd> preview',
+    hint_grid: 'Click a face to blur it. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> = undo',
+    hint_photo: 'Click = blur · × or <kbd>Del</kbd> = remove box · drag = add a missed face · <kbd>←</kbd><kbd>→</kbd> photo · <kbd>V</kbd> preview · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> undo',
     btn_to_export: 'Go to export →',
     btn_all_blur: 'Blur all', btn_none_blur: 'Blur none', btn_preview: 'Show preview', btn_preview_off: 'Show boxes',
     no_photo: 'No photo selected',
@@ -764,6 +787,15 @@ const I18N = {
     backend: b => `computing on ${b === 'webgl' ? 'GPU (WebGL)' : 'CPU (slow)'}`,
     unsaved: 'You have choices that have not been exported or saved yet.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
+    btn_undo: 'Undo', btn_search: 'Search again', btn_search_all: 'Search all again', btn_remove: 'Remove photo',
+    rm_confirm: n => `Remove "${n}" from the set? The choices for this photo are lost. The file on your computer is not touched.`,
+    t_searched: n => n === 1 ? 'Searched again: 1 new face' : `Searched again: ${n} new faces`,
+    t_search_fail: n => `Searching again failed for ${n}; the existing choices are kept`,
+    t_session_damaged: n => `Damaged session data for ${n}. Faces are searched again; check these photos.`,
+    sec_review: '⚠ The session data of this photo was damaged. Check the faces.',
+    chk_review: n => n === 1 ? '1 photo with damaged session data' : `${n} photos with damaged session data`,
+    checking_review: 'Checking: photos with damaged session data',
+    err_face: n => `A face in ${n} cannot be blurred (invalid position). Remove the box and draw it again.`,
     of: 'of', prev: 'Previous', next: 'Next',
     notice_browser: mb => `<b>This browser cannot "Save to folder".</b> The tool works fine; your export arrives as a ZIP download (large sets in parts of max. ${mb} MB). For the best experience, use Chrome, Edge or Brave.`,
     notice_cpu: '<b>No graphics acceleration available.</b> Finding faces works but takes much longer. Turn on hardware acceleration in your browser settings, or try Chrome or Edge.',
@@ -791,19 +823,19 @@ const I18N = {
     model_loading: 'Erkennungsmodell wird geladen…', model_ready: 'Erkennungsmodell bereit', model_err: 'Erkennungsmodell konnte nicht geladen werden',
     set_quality: 'Gründlichkeit',
     q_fast: 'Schnell — Porträts, kleine Gruppen', q_normal: 'Normal — Gruppenfotos, Veranstaltungen', q_thorough: 'Gründlich — große Gruppen, weit entfernte Gesichter',
-    set_quality_hint: 'Gründlicher findet kleinere Gesichter, dauert aber länger.',
+    set_quality_hint: 'Gründlicher findet kleinere Gesichter, dauert aber länger. Gilt für Fotos, die Sie ab jetzt hinzufügen; bei geladenen Fotos „Neu suchen“ verwenden (Schritt 02).',
     set_default: 'Neu gefundene Gesichter',
     d_keep: 'Sichtbar lassen — ich wähle, wer verpixelt wird', d_blur: 'Verpixeln — ich wähle, wer sichtbar bleiben darf',
     set_default_hint: 'Wählen Sie, was die wenigsten Klicks kostet.',
-    set_score: 'Empfindlichkeit', set_score_hint: 'Niedriger = mehr Gesichter gefunden (auch mehr Fehltreffer).',
+    set_score: 'Empfindlichkeit', set_score_hint: 'Niedriger = mehr Gesichter gefunden (auch mehr Fehltreffer). Für geladene Fotos gilt das ebenfalls erst nach „Neu suchen“.',
     i1_t: 'Alles bleibt lokal', i1_p: 'Fotos werden in diesem Browser verarbeitet. Es gibt keinen Server und keinen Upload; das Tool funktioniert auch ohne Internet.',
     i2_t: 'Erkennung, keine Identifizierung', i2_p: 'Das Tool findet, wo Gesichter sind, weiß aber nicht, wer es ist. Ein Mensch entscheidet, welches Gesicht verpixelt wird.',
     i3_t: 'Sauberer Export', i3_p: 'Exportierte Fotos erhalten ein nicht umkehrbares Mosaik und verlieren ihre Metadaten, etwa GPS-Standort und Kameradaten.',
     legal: '<b>Hinweis:</b> Dieses Tool ersetzt kein Einwilligungs- oder Datenschutzkonzept (DSGVO). Prüfen Sie das Ergebnis immer, und führen Sie die Liste der Personen ohne Einwilligung außerhalb dieses Tools (z. B. in Ihrer eigenen Verwaltung).',
     v_grid: 'Gesichterraster', v_photo: 'Pro Foto',
     f_all: 'Alle', f_blur: 'Verpixelt', f_open: 'Sichtbar', f_low: 'Unsichere', f_manual: 'Manuell',
-    hint_grid: 'Klicken Sie auf ein Gesicht, um es zu verpixeln.',
-    hint_photo: 'Klick = verpixeln · × oder <kbd>Entf</kbd> = Rahmen löschen · ziehen = übersehenes Gesicht ergänzen · <kbd>←</kbd><kbd>→</kbd> Foto · <kbd>V</kbd> Vorschau',
+    hint_grid: 'Klicken Sie auf ein Gesicht, um es zu verpixeln. <kbd>Strg</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> = rückgängig',
+    hint_photo: 'Klick = verpixeln · × oder <kbd>Entf</kbd> = Rahmen löschen · ziehen = übersehenes Gesicht ergänzen · <kbd>←</kbd><kbd>→</kbd> Foto · <kbd>V</kbd> Vorschau · <kbd>Strg</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> rückgängig',
     btn_to_export: 'Weiter zum Export →',
     btn_all_blur: 'Alle verpixeln', btn_none_blur: 'Keine verpixeln', btn_preview: 'Vorschau zeigen', btn_preview_off: 'Rahmen zeigen',
     no_photo: 'Kein Foto ausgewählt',
@@ -845,6 +877,15 @@ const I18N = {
     backend: b => `Berechnung über ${b === 'webgl' ? 'GPU (WebGL)' : 'CPU (langsam)'}`,
     unsaved: 'Sie haben Auswahlen, die noch nicht exportiert oder gespeichert wurden.',
     strength_lbl: v => `${v}/10`, pad_lbl: v => `${Math.round((v - 1) * 100)}%`, q_lbl: v => `${Math.round(v * 100)}`,
+    btn_undo: 'Rückgängig', btn_search: 'Neu suchen', btn_search_all: 'Alle neu suchen', btn_remove: 'Foto entfernen',
+    rm_confirm: n => `„${n}“ aus dem Satz entfernen? Die Auswahl für dieses Foto geht verloren. Die Datei auf Ihrem Computer bleibt unverändert.`,
+    t_searched: n => n === 1 ? 'Neu gesucht: 1 neues Gesicht' : `Neu gesucht: ${n} neue Gesichter`,
+    t_search_fail: n => `Neue Suche für ${n} fehlgeschlagen; die bisherige Auswahl bleibt erhalten`,
+    t_session_damaged: n => `Beschädigte Sitzungsdaten für ${n}. Gesichter werden neu gesucht; prüfen Sie diese Fotos.`,
+    sec_review: '⚠ Die Sitzungsdaten dieses Fotos waren beschädigt. Prüfen Sie die Gesichter.',
+    chk_review: n => n === 1 ? '1 Foto mit beschädigten Sitzungsdaten' : `${n} Fotos mit beschädigten Sitzungsdaten`,
+    checking_review: 'Prüfung: Fotos mit beschädigten Sitzungsdaten',
+    err_face: n => `Ein Gesicht in ${n} kann nicht verpixelt werden (ungültige Position). Entfernen Sie den Rahmen und ziehen Sie ihn neu auf.`,
     of: 'von', prev: 'Zurück', next: 'Weiter',
     notice_browser: mb => `<b>Dieser Browser kann nicht „In Ordner speichern“.</b> Das Tool funktioniert trotzdem; Ihr Export kommt als ZIP-Download (große Sätze in Teilen von max. ${mb} MB). Am besten verwenden Sie Chrome, Edge oder Brave.`,
     notice_cpu: '<b>Keine Grafikbeschleunigung verfügbar.</b> Die Gesichtssuche funktioniert, dauert aber deutlich länger. Aktivieren Sie die Hardwarebeschleunigung in den Browsereinstellungen oder probieren Sie Chrome oder Edge.',
@@ -899,6 +940,7 @@ const state = {
 };
 const confirmed = new Set(); // warning items the user has ticked as checked
 const files = new Map();     // photo id -> File
+const undoStack = [];        // {p, faces: [[face, blur]]} as they were before a change
 let pendingSession = null;   // session loaded before photos
 let modelReady = false, modelError = null, backendName = '';
 let seq = 0;
@@ -988,7 +1030,8 @@ function addFiles(list) {
     const key = f.name + '|' + f.size;
     if (known.has(key)) { dupes++; continue; }
     known.add(key);
-    const p = { id: uid('p'), name: f.name, size: f.size, lastModified: f.lastModified, w: 0, h: 0, status: 'pending', previewUrl: '', faces: [] };
+    const p = { id: uid('p'), name: f.name, size: f.size, lastModified: f.lastModified, w: 0, h: 0, status: 'pending', previewUrl: '', faces: [],
+      urls: new Set(), redo: null, review: false };
     const saved = takeSavedFaces(p);
     if (saved) { p.faces = saved; p.restored = true; }
     files.set(p.id, f);
@@ -997,6 +1040,7 @@ function addFiles(list) {
   }
   if (added) toast(t('t_added', added), 'ok');
   if (dupes) toast(t('t_dupes', dupes), 'info');
+  reportDamaged();
   if (state.current < 0 && state.photos.length) state.current = 0;
   $$('.step-btn[data-step="review"], .step-btn[data-step="export"]').forEach(b => b.disabled = false);
   endCheck();
@@ -1004,12 +1048,33 @@ function addFiles(list) {
   goStep('review');
   processQueue();
 }
+// A face from a session file must be usable as it is: numbers, centred inside the photo. A detected box
+// may stick out over an edge, so the limit is on the centre and not on the corners.
+function validFace(f) {
+  const num = v => typeof v === 'number' && Number.isFinite(v);
+  const inside = v => v >= 0 && v <= 1;
+  return !!f && [f.x, f.y, f.w, f.h].every(num) && f.w > 0 && f.h > 0 && f.w <= 1.5 && f.h <= 1.5
+    && inside(f.x + f.w / 2) && inside(f.y + f.h / 2) && typeof f.blur === 'boolean'
+    && (f.score === undefined || (num(f.score) && inside(f.score)))
+    && [undefined, 'auto', 'manual'].includes(f.source);
+}
+// null = nothing saved for this photo, or damaged data: then the photo is searched (again)
 function takeSavedFaces(p) {
   if (!pendingSession) return null;
-  const hit = pendingSession.photos.find(s => s.name === p.name && s.size === p.size);
+  const hit = pendingSession.photos.find(s => s && s.name === p.name && s.size === p.size);
   if (!hit) return null;
+  if (!Array.isArray(hit.faces) || !hit.faces.every(validFace)) {
+    p.review = true;
+    pendingSession.damaged.push(p.name);
+    return null;
+  }
+  p.review = hit.review === true;
   pendingSession.matched = (pendingSession.matched || 0) + 1;
-  return hit.faces.map(f => ({ id: uid('f'), x: f.x, y: f.y, w: f.w, h: f.h, score: f.score ?? 1, source: f.source || 'auto', blur: !!f.blur, thumbUrl: '' }));
+  return hit.faces.map(f => ({ id: uid('f'), x: f.x, y: f.y, w: f.w, h: f.h, score: f.score ?? 1, source: f.source || 'auto', blur: f.blur, thumbUrl: '' }));
+}
+function reportDamaged() {
+  const names = pendingSession ? pendingSession.damaged.splice(0) : [];
+  if (names.length) toast(t('t_session_damaged', names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '')), 'err', 9000);
 }
 
 // folders dropped via drag & drop
@@ -1140,6 +1205,11 @@ async function cropThumb(src, W, H, f) {
   c.ctx.drawImage(src, cx - side / 2, cy - side / 2, side, side, 0, 0, S, S);
   return blobUrlFromCanvas(c.canvas, 'image/jpeg', 0.85);
 }
+async function setThumb(p, f, src, W, H) {
+  const url = await cropThumb(src, W, H, f);
+  f.thumbUrl = url;
+  p.urls.add(url); // so removing the photo can free it, also when its box was deleted
+}
 async function decode(file) {
   return createImageBitmap(file, { imageOrientation: 'from-image' });
 }
@@ -1149,11 +1219,12 @@ async function processQueue() {
   if (queueRunning || !modelReady) return;
   queueRunning = true;
   const opts = settings();
-  let detectedAny = false;
+  let detectedAny = false, searched = false, fresh = 0;
   try {
     let p;
     while ((p = state.photos.find(x => x.status === 'pending'))) {
       p.status = 'busy'; renderSection(p); renderStripItem(p); updateProgress();
+      const redo = p.redo;
       try {
         const bmp = await decode(files.get(p.id));
         p.w = bmp.width; p.h = bmp.height;
@@ -1161,28 +1232,42 @@ async function processQueue() {
         const ps = Math.min(1, CONFIG.previewMaxSide / Math.max(p.w, p.h));
         const pv = getCanvas('pv', Math.round(p.w * ps), Math.round(p.h * ps));
         pv.ctx.drawImage(bmp, 0, 0, pv.canvas.width, pv.canvas.height);
-        p.previewUrl = await blobUrlFromCanvas(pv.canvas, 'image/jpeg', 0.86);
-        // detection (skipped when choices were restored from a session)
-        if (!p.restored) {
-          const boxes = await detectFaces(bmp, opts);
-          detectedAny = true;
-          p.faces = boxes.map(b => ({ id: uid('f'), ...b, source: 'auto', blur: opts.defaultBlur, thumbUrl: '' }));
-          if (opts.defaultBlur && p.faces.length) state.dirty = true;
+        if (!p.previewUrl) p.previewUrl = await blobUrlFromCanvas(pv.canvas, 'image/jpeg', 0.86);
+        // detection (skipped when choices were restored from a session, unless asked to search again)
+        if (redo || !p.restored) {
+          const o = redo || opts;
+          const found = (await detectFaces(bmp, o)).map(b => ({ id: uid('f'), ...b, source: 'auto', blur: o.defaultBlur, thumbUrl: '' }));
+          if (redo) {
+            const m = mergeFaces(p.faces, found);
+            p.faces = m.faces; searched = true; fresh += m.added;
+            forget(p); // changes made while searching must not undo the new faces away
+            if (m.changed) state.dirty = true;
+          } else if (!p.restored) { // a session may have been loaded during the search: its choices win
+            p.faces = found; detectedAny = true;
+            if (o.defaultBlur && found.length) state.dirty = true;
+          }
         }
-        for (const f of p.faces) f.thumbUrl = await cropThumb(bmp, p.w, p.h, f);
+        for (const f of p.faces) if (!f.thumbUrl) await setThumb(p, f, bmp, p.w, p.h);
         bmp.close && bmp.close();
         p.status = 'done';
       } catch (e) {
         console.error(p.name, e);
-        p.status = 'error';
+        // a failed repeat keeps the photo and its choices
+        p.status = redo ? 'done' : 'error';
+        if (redo) toast(t('t_search_fail', p.name), 'err');
       }
+      if (p.redo === redo) p.redo = null;
+      else p.status = 'pending'; // asked again while this search was running
+      if (!state.photos.includes(p)) { release(p); updateProgress(); continue; } // removed meanwhile
       renderSection(p); renderStripItem(p);
       if (state.photos[state.current] === p) renderStage();
       recalc(); updateProgress();
       await nextFrame();
     }
   } finally { queueRunning = false; }
+  wipeCanvases();
   updateProgress();
+  if (searched) toast(t('t_searched', fresh), 'ok');
   const total = state.photos.reduce((n, p) => n + p.faces.length, 0);
   if (detectedAny && !state.photos.some(p => p.status === 'pending' || p.status === 'busy')) toast(t('t_detect_done', total), 'ok');
   if (pendingSession && pendingSession.matched) { toast(t('t_session_loaded', pendingSession.matched), 'ok'); pendingSession.matched = 0; }
@@ -1215,9 +1300,12 @@ function sectionInner(p) {
   else if (p.status === 'error') body = `<div class="sec-placeholder" style="color:var(--blur)">${t('sec_err')}</div>`;
   else if (!p.faces.length) body = `<div class="sec-placeholder">${t('sec_none')}</div>`;
   else body = `<div class="faces">${p.faces.map(f => faceCardHtml(p, f)).join('')}</div>`;
+  if (p.review) body = `<div class="sec-note">${t('sec_review')}</div>` + body;
   return `<div class="sec-head"><span class="name">${esc(p.name)}</span>
     <span class="meta">${t('sec_faces', p.faces.length)}${nb ? ` · <span class="b">${t('sec_blurred', nb)}</span>` : ''}</span>
-    <button class="open" data-open="${p.id}">${t('open_photo')}</button></div>${body}`;
+    <button class="open" data-open="${p.id}">${t('open_photo')}</button>
+    ${p.status === 'done' ? `<button class="act" data-again="${p.id}">${t('btn_search')}</button>` : ''}
+    <button class="act" data-remove="${p.id}">${t('btn_remove')}</button></div>${body}`;
 }
 function renderGrid() {
   const g = $('#view-grid');
@@ -1295,6 +1383,14 @@ function renderStageMeta() {
   $('#view-photo').classList.toggle('check-low', kind === 'low');
   $('#btn-prev').setAttribute('aria-label', t('prev'));
   $('#btn-next').setAttribute('aria-label', t('next'));
+  updateActions();
+}
+function updateActions() {
+  const p = curPhoto();
+  $('#btn-undo').disabled = exporting || !undoStack.length;
+  $('#btn-search').disabled = exporting || !modelReady || !p || p.status !== 'done';
+  $('#btn-search-all').disabled = exporting || !modelReady || !state.photos.some(x => x.status === 'done');
+  $('#btn-remove').disabled = exporting || !p;
 }
 function boxHtml(f) {
   const cls = ['box', f.blur && 'is-blur', f.source === 'manual' && 'is-manual', isLow(f) && 'is-low', f.id === selectedFid && 'sel'].filter(Boolean).join(' ');
@@ -1307,7 +1403,10 @@ async function renderStage() {
   if (!p) { stage.innerHTML = `<div class="stage-msg">${t('no_photo')}</div>`; return; }
   if (p.status !== 'done') { stage.innerHTML = `<div class="stage-msg">${p.status === 'error' ? t('sec_err') : t('sec_busy')}</div>`; return; }
   let src = p.previewUrl;
-  if (state.previewMode) src = await renderEffectPreview(p) || p.previewUrl;
+  if (state.previewMode) {
+    try { src = await renderEffectPreview(p) || p.previewUrl; }
+    catch (e) { toast(e.message, 'err'); state.previewMode = false; updatePreviewBtn(); }
+  }
   if (curPhoto() !== p) return; // user moved on during async render
   if (!p.faces.some(f => f.id === selectedFid)) selectedFid = null;
   stage.innerHTML = `<div class="photo-wrap${state.previewMode ? ' preview' : ''}" id="photo-wrap"><img src="${src}" alt="">${p.faces.map(boxHtml).join('')}</div>`;
@@ -1322,7 +1421,7 @@ async function renderEffectPreview(p) {
   const img = await loadImg(p.previewUrl);
   const c = getCanvas('effect', img.naturalWidth, img.naturalHeight);
   c.ctx.drawImage(img, 0, 0);
-  applyEffects(c.ctx, p.faces.filter(f => f.blur), c.canvas.width, c.canvas.height, s);
+  applyEffects(c.ctx, p.faces.filter(f => f.blur), c.canvas.width, c.canvas.height, s, p.name);
   const url = await blobUrlFromCanvas(c.canvas, 'image/jpeg', 0.88);
   if (previewCache.url) URL.revokeObjectURL(previewCache.url);
   previewCache = { key, url };
@@ -1348,6 +1447,7 @@ function recalc() {
   $('#st-faces').textContent = faces;
   $('#st-blur').textContent = blur;
   if ($('#screen-export').classList.contains('active')) renderExportSummary();
+  updateActions();
 }
 function findFace(pid, fid) {
   const p = state.photos.find(x => x.id === pid); if (!p) return {};
@@ -1362,10 +1462,102 @@ function setBlur(p, f, val) {
   updateSectionMeta(p); renderStripItem(p);
 }
 function toggleFace(p, f) {
+  remember(p);
   setBlur(p, f, !f.blur);
   if (state.filter !== 'all') applyFilterVisibility();
   recalc();
   if (state.previewMode && curPhoto() === p) renderStage();
+}
+
+/* ============================================================
+   undo, search again, remove a photo
+   ============================================================ */
+function remember(p) {
+  undoStack.push({ p, faces: p.faces.map(f => [f, f.blur]) });
+  if (undoStack.length > 200) undoStack.shift();
+}
+// after a new search or a session the old steps no longer fit: undoing one would drop new faces
+function forget(p) {
+  for (let i = undoStack.length - 1; i >= 0; i--) if (undoStack[i].p === p) undoStack.splice(i, 1);
+}
+function undo() {
+  if (exporting) return;
+  const step = undoStack.pop(); if (!step) return;
+  const p = step.p;
+  p.faces = step.faces.map(([f, blur]) => { f.blur = blur; return f; });
+  state.dirty = true;
+  renderSection(p); renderStripItem(p); recalc();
+  if (state.view === 'photo') { // show what changed
+    if (state.check && !state.check.ids.includes(p.id)) endCheck();
+    state.current = state.photos.indexOf(p);
+    renderStage();
+  } else {
+    const sec = document.getElementById('sec-' + p.id); if (sec) sec.scrollIntoView({ block: 'nearest' });
+  }
+}
+const iou = (a, b) => {
+  const i = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return i / (a.w * a.h + b.w * b.h - i);
+};
+// Result of a repeated search. One-to-one matches keep the existing face and its choice; hand-drawn boxes
+// and blurred faces stay even when not found again, so a repeat never uncovers anyone.
+function mergeFaces(old, found) {
+  const pairs = [];
+  old.forEach((o, i) => found.forEach((n, j) => { const v = iou(o, n); if (v > 0.3) pairs.push([v, i, j]); }));
+  pairs.sort((a, b) => b[0] - a[0]);
+  const hitOld = new Set(), hitNew = new Set();
+  for (const [, i, j] of pairs) if (!hitOld.has(i) && !hitNew.has(j)) { hitOld.add(i); hitNew.add(j); }
+  const kept = old.filter((f, i) => hitOld.has(i) || f.source === 'manual' || f.blur);
+  const added = found.filter((f, j) => !hitNew.has(j));
+  return { faces: [...kept, ...added].sort((a, b) => (a.x + a.w / 2) - (b.x + b.w / 2)), added: added.length,
+    changed: !!added.length || kept.length !== old.length };
+}
+function searchAgain(list) {
+  if (!modelReady || exporting) return;
+  const opts = settings();
+  const todo = list.filter(p => p && p.status === 'done');
+  if (!todo.length) return;
+  for (const p of todo) { p.redo = opts; p.status = 'pending'; forget(p); renderSection(p); renderStripItem(p); }
+  if (todo.includes(curPhoto())) renderStage();
+  recalc(); processQueue();
+}
+// free everything that holds pixels of a photo
+function release(p) {
+  for (const url of [p.previewUrl, ...p.urls]) if (url) URL.revokeObjectURL(url);
+  p.urls.clear(); p.previewUrl = ''; p.faces = [];
+}
+function wipeCanvases() {
+  // while the queue runs, its working canvases are in use; it calls this again when it is done
+  const keys = queueRunning ? ['effect', 'expv', 'export', 'fx', 'fxmid'] : Object.keys(canvases);
+  for (const k of keys) if (canvases[k]) canvases[k].canvas.width = canvases[k].canvas.height = 0;
+}
+function removePhoto(p) {
+  if (exporting || !p || !state.photos.includes(p)) return;
+  if (p.faces.some(f => f.blur || f.source === 'manual') && !window.confirm(t('rm_confirm', p.name))) return;
+  const cur = curPhoto(), i = state.photos.indexOf(p);
+  state.photos.splice(i, 1);
+  files.delete(p.id); forget(p);
+  if (previewCache.key.startsWith(p.id + '[')) { URL.revokeObjectURL(previewCache.url); previewCache = { key: '', url: '' }; }
+  if (p.status !== 'busy') release(p); // a busy photo is released by the queue
+  if (state.check) {
+    state.check.ids = state.check.ids.filter(id => id !== p.id);
+    if (!state.check.ids.length) state.check = null;
+  }
+  if (cur === p) {
+    const list = navList();
+    state.current = list.find(k => k >= i) ?? list[list.length - 1] ?? -1;
+  } else state.current = state.photos.indexOf(cur);
+  selectedFid = null; pvIndex = -1;
+  $('#ex-preview').innerHTML = '';
+  wipeCanvases();
+  renderGrid(); renderStrip(); recalc(); updateProgress();
+  if (state.view === 'photo') renderStage();
+  if (!state.photos.length) {
+    state.dirty = false;
+    $$('.step-btn[data-step="review"], .step-btn[data-step="export"]').forEach(b => b.disabled = true);
+    $('#stage').innerHTML = `<div class="stage-msg">${t('no_photo')}</div>`;
+    goStep('load');
+  }
 }
 
 /* ============================================================
@@ -1381,14 +1573,20 @@ function faceEllipse(f, W, H, pad) {
   const ry = f.h * H * pad * 1.12 / 2;
   return { cx, cy, rx, ry };
 }
-function applyEffects(ctx, faces, W, H, s) {
+// the pixels a face covers, or null when it cannot be drawn (invalid or outside the photo)
+function faceRect(f, W, H, pad) {
+  const e = faceEllipse(f, W, H, pad);
+  const x0 = Math.max(0, Math.floor(e.cx - e.rx)), y0 = Math.max(0, Math.floor(e.cy - e.ry));
+  const bw = Math.min(W, Math.ceil(e.cx + e.rx)) - x0, bh = Math.min(H, Math.ceil(e.cy + e.ry)) - y0;
+  return bw >= 2 && bh >= 2 ? { ...e, x0, y0, bw, bh } : null; // NaN fails both comparisons
+}
+function applyEffects(ctx, faces, W, H, s, name) {
   const mode = s.mode === 'blur' && !supportsFilter ? 'mosaic' : s.mode;
   for (const f of faces) {
-    const { cx, cy, rx, ry } = faceEllipse(f, W, H, s.pad);
-    const x0 = Math.max(0, Math.floor(cx - rx)), y0 = Math.max(0, Math.floor(cy - ry));
-    const x1 = Math.min(W, Math.ceil(cx + rx)), y1 = Math.min(H, Math.ceil(cy + ry));
-    const bw = x1 - x0, bh = y1 - y0;
-    if (bw < 2 || bh < 2) continue;
+    const r0 = faceRect(f, W, H, s.pad);
+    // never skip silently: the face would stay visible while counted as blurred
+    if (!r0) throw new Error(t('err_face', name));
+    const { cx, cy, rx, ry, x0, y0, bw, bh } = r0;
     ctx.save();
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
     if (mode === 'solid') {
@@ -1453,12 +1651,14 @@ function concerns() {
   const none = list.filter(p => !p.faces.length);
   const low = list.filter(p => p.faces.some(f => isLow(f) && !f.blur));
   const lowFaces = low.flatMap(p => p.faces.filter(f => isLow(f) && !f.blur));
-  return { none, low, lowFaces, keys: [...none, ...lowFaces].map(x => x.id) };
+  const review = list.filter(p => p.review);
+  return { none, low, lowFaces, review, keys: [...[...none, ...lowFaces].map(x => x.id), ...review.map(p => p.id + ':review')] };
 }
 // the tick holds while nothing new turns up; blurring a face afterwards does not undo it
 const unchecked = c => c.keys.some(key => !confirmed.has(key));
 function warningText(c) {
-  return [c.none.length && t('chk_none', c.none.length), c.lowFaces.length && t('chk_low', c.lowFaces.length, c.low.length)].filter(Boolean);
+  return [c.none.length && t('chk_none', c.none.length), c.lowFaces.length && t('chk_low', c.lowFaces.length, c.low.length),
+    c.review.length && t('chk_review', c.review.length)].filter(Boolean);
 }
 function renderExportCheck() {
   const c = concerns();
@@ -1467,6 +1667,8 @@ function renderExportCheck() {
   $('#chk-low').classList.toggle('hidden', !c.lowFaces.length);
   $('#chk-none').textContent = c.none.length ? t('chk_none', c.none.length) + ' →' : '';
   $('#chk-low').textContent = c.lowFaces.length ? t('chk_low', c.lowFaces.length, c.low.length) + ' →' : '';
+  $('#chk-review').classList.toggle('hidden', !c.review.length);
+  $('#chk-review').textContent = c.review.length ? t('chk_review', c.review.length) + ' →' : '';
   $('#chk-done').checked = !!c.keys.length && !unchecked(c);
 }
 function openCheck(kind) {
@@ -1508,7 +1710,7 @@ async function renderFull(p, s) {
   const c = getCanvas('export', bmp.width, bmp.height);
   c.ctx.drawImage(bmp, 0, 0);
   bmp.close && bmp.close();
-  applyEffects(c.ctx, p.faces.filter(f => f.blur), c.canvas.width, c.canvas.height, s);
+  applyEffects(c.ctx, p.faces.filter(f => f.blur), c.canvas.width, c.canvas.height, s, p.name);
   // canvas re-encode = no EXIF/GPS/XMP metadata in the output
   const blob = await new Promise(r => c.canvas.toBlob(r, 'image/jpeg', s.jpegQ));
   if (!blob) throw new Error('encode failed: ' + p.name);
@@ -1521,6 +1723,9 @@ async function exportTo(target) {
   const s = settings();
   const list = exportList();
   if (!list.length) return;
+  // check every face first, so nothing is written when one of them cannot be blurred
+  const bad = list.find(p => p.faces.some(f => f.blur && !faceRect(f, p.w, p.h, s.pad)));
+  if (bad) { setExStatus('error', t('ex_fail') + t('err_face', bad.name)); return; }
   let dir = null;
   if (target === 'dir') {
     try {
@@ -1536,6 +1741,7 @@ async function exportTo(target) {
   }
   exporting = true;
   $('#btn-export-dir').disabled = $('#btn-export-zip').disabled = true;
+  updateActions();
   const used = new Set();
   const zip = dir ? null : zipWriter(`${t('zip_base')}-${stamp()}`);
   try {
@@ -1561,7 +1767,7 @@ async function exportTo(target) {
   } catch (e) {
     console.error(e); setExStatus('error', t('ex_fail') + (e.message || e));
   } finally {
-    exporting = false; $('#progress-bar').style.width = '0'; renderExportSummary();
+    exporting = false; $('#progress-bar').style.width = '0'; renderExportSummary(); updateActions();
   }
 }
 
@@ -1642,7 +1848,8 @@ async function renderExportPreview(advance = false) {
   const full = getCanvas('expv', W, H);
   full.ctx.drawImage(img, 0, 0);
   const blurred = p.faces.filter(f => f.blur);
-  applyEffects(full.ctx, blurred, W, H, settings());
+  try { applyEffects(full.ctx, blurred, W, H, settings(), p.name); }
+  catch (e) { box.innerHTML = `<span class="stage-msg">${esc(e.message)}</span>`; return; }
   // zoom in on the blurred faces so the effect strength is actually visible
   let x0 = Math.min(...blurred.map(f => f.x - f.w)), y0 = Math.min(...blurred.map(f => f.y - f.h));
   let x1 = Math.max(...blurred.map(f => f.x + f.w * 2)), y1 = Math.max(...blurred.map(f => f.y + f.h * 2));
@@ -1665,8 +1872,8 @@ function sessionJson() {
   return JSON.stringify({
     app: 'gezichten-vervagen', version: state.version, appVersion: CONFIG.version, savedAt: new Date().toISOString(),
     settings: { quality: s.quality, minScore: s.minScore, mode: s.mode, strength: s.strength, pad: s.pad, jpegQ: s.jpegQ, exportAll: s.exportAll },
-    photos: state.photos.filter(p => p.status === 'done').map(p => ({
-      name: p.name, size: p.size, lastModified: p.lastModified, w: p.w, h: p.h,
+    photos: state.photos.filter(p => p.status === 'done' || p.redo).map(p => ({
+      name: p.name, size: p.size, lastModified: p.lastModified, w: p.w, h: p.h, ...(p.review && { review: true }),
       faces: p.faces.map(f => ({ x: +f.x.toFixed(5), y: +f.y.toFixed(5), w: +f.w.toFixed(5), h: +f.h.toFixed(5), score: +f.score.toFixed(3), source: f.source, blur: f.blur })),
     })),
   }, null, 1);
@@ -1697,15 +1904,18 @@ function loadSession(text) {
   if (st.jpegQ) $('#ex-quality').value = st.jpegQ;
   if (typeof st.exportAll === 'boolean') $('#ex-all').checked = st.exportAll;
   updateRangeLabels();
-  pendingSession = { photos: data.photos, matched: 0 };
+  pendingSession = { photos: data.photos, matched: 0, damaged: [] };
   confirmed.clear(); // other choices: ask again
   // photos already loaded? re-apply now and regenerate their face crops
   let applied = 0;
   for (const p of state.photos) {
     const saved = takeSavedFaces(p);
-    if (!saved) continue;
-    p.faces = saved; p.restored = true; p.status = 'pending'; applied++;
+    if (saved) { p.faces = saved; p.restored = true; p.redo = null; }
+    else if (pendingSession.damaged.includes(p.name) && p.status !== 'error') p.redo = settings(); // current choices are kept
+    else continue;
+    forget(p); p.status = 'pending'; applied++;
   }
+  reportDamaged();
   if (applied) { renderGrid(); renderStrip(); recalc(); processQueue(); }
   else toast(t('t_session_pending'), 'info', 5000);
 }
@@ -1800,6 +2010,10 @@ $('#thumb-size').addEventListener('input', e => document.documentElement.style.s
 $('#view-grid').addEventListener('click', e => {
   const open = e.target.closest('[data-open]');
   if (open) { openPhoto(state.photos.findIndex(p => p.id === open.dataset.open)); return; }
+  const again = e.target.closest('[data-again]');
+  if (again) { searchAgain([state.photos.find(p => p.id === again.dataset.again)]); return; }
+  const rm = e.target.closest('[data-remove]');
+  if (rm) { removePhoto(state.photos.find(p => p.id === rm.dataset.remove)); return; }
   const card = e.target.closest('.face');
   if (!card) return;
   const { p, f } = findFace(card.dataset.p, card.dataset.f);
@@ -1821,15 +2035,24 @@ $('#chk-done').addEventListener('change', e => {
 $('#btn-preview').addEventListener('click', () => { state.previewMode = !state.previewMode; updatePreviewBtn(); renderStage(); });
 function bulk(val) {
   const p = curPhoto(); if (!p) return;
+  if (p.faces.some(f => f.blur !== val)) remember(p);
   p.faces.forEach(f => setBlur(p, f, val));
   recalc(); if (state.filter !== 'all') applyFilterVisibility();
   if (state.previewMode) renderStage();
 }
 $('#btn-all-blur').addEventListener('click', () => bulk(true));
 $('#btn-none-blur').addEventListener('click', () => bulk(false));
+$('#btn-undo').addEventListener('click', undo);
+$('#btn-search').addEventListener('click', () => searchAgain([curPhoto()]));
+$('#btn-search-all').addEventListener('click', () => searchAgain(state.photos));
+$('#btn-remove').addEventListener('click', () => removePhoto(curPhoto()));
 
 document.addEventListener('keydown', e => {
-  if (!$('#screen-review').classList.contains('active') || state.view !== 'photo') return;
+  if (!$('#screen-review').classList.contains('active')) return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+    e.preventDefault(); if (!drag) undo(); return;
+  }
+  if (state.view !== 'photo' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.matches('input, select, textarea')) return;
   if (e.key === 'ArrowLeft') { e.preventDefault(); $('#btn-prev').click(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); $('#btn-next').click(); }
@@ -1846,6 +2069,7 @@ function selectBox(fid) {
   $$('#photo-wrap .box').forEach(b => b.classList.toggle('sel', b.dataset.f === fid));
 }
 function deleteFace(p, fid) {
+  remember(p);
   p.faces = p.faces.filter(f => f.id !== fid);
   if (selectedFid === fid) selectedFid = null;
   state.dirty = true;
@@ -1888,6 +2112,7 @@ $('#stage').addEventListener('pointerup', async e => {
   const f = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) };
   if (f.w * d.r.width < 8 || f.h * d.r.height < 8) { toast(t('t_small_box'), 'info', 2000); return; }
   const face = { id: uid('f'), ...f, score: 1, source: 'manual', blur: true, thumbUrl: '' };
+  remember(p);
   p.faces.push(face);
   state.dirty = true;
   // show the box right away; the grid crop follows when it's ready
@@ -1895,7 +2120,7 @@ $('#stage').addEventListener('pointerup', async e => {
   if (wrap) wrap.insertAdjacentHTML('beforeend', boxHtml(face));
   renderStripItem(p); recalc();
   const img = await loadImg(p.previewUrl);
-  face.thumbUrl = await cropThumb(img, img.naturalWidth, img.naturalHeight, face);
+  await setThumb(p, face, img, img.naturalWidth, img.naturalHeight);
   renderSection(p);
 });
 
