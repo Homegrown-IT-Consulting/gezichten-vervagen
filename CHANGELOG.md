@@ -5,7 +5,7 @@ download page and uses its date as the (reproducible) timestamp of the release Z
 Changes for the next release are collected under `## Unreleased` (with `### nl`, `### en`, `### de`);
 the Release workflow turns that block into `## X.Y.Z — YYYY-MM-DD` (see docs/RELEASING.md).
 
-## Unreleased
+## 0.3.0 — 2026-12-26
 
 ### nl
 - Privacyfix: bij een PNG- of WebP-afbeelding met doorzichtige delen kon in die delen een eerder geladen foto van dezelfde grootte verschijnen, ook in het geëxporteerde bestand. Doorzichtige delen worden nu wit. Heb je zulke afbeeldingen geëxporteerd, controleer die bestanden dan en exporteer ze opnieuw.
