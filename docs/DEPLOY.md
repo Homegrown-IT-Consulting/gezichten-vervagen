@@ -127,7 +127,7 @@ the version in the footer with the download page.
 | Path | Notable headers |
 |---|---|
 | all | `nosniff`, `Referrer-Policy: no-referrer`, camera/mic/location disabled, no framing, HSTS |
-| `/` | CSP without any script permission (the download page has no JavaScript) |
+| `/` | CSP that allows only the download page's two inline scripts, pinned by hash (no `unsafe-inline`, no network access) |
 | `/app/` | Same CSP as inside the HTML (`connect-src 'none'`), plus `frame-ancestors 'none'`; `no-cache` so updates arrive |
 | `/app/sw.js` | Its own CSP (`connect-src 'self'`): the service worker may only fetch the tool's own files |
 | `/download/*` | Self-hosted mode only: `Content-Disposition: attachment`, cached as immutable (file names are versioned) |

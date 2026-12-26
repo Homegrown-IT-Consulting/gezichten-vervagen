@@ -37,6 +37,15 @@ document.addEventListener('securitypolicyviolation', e =>
   window.__csp.push(e.violatedDirective + ' ' + (e.blockedURI || '')));
 """
 
+# The constructor returns before anything happens on the network, so wait for what the socket does.
+WS_PROBE = """url => new Promise(done => {
+  let ws;
+  try { ws = new WebSocket(url); } catch (e) { done('blocked: constructor threw'); return; }
+  ws.onopen = () => done('connected');
+  ws.onerror = ws.onclose = () => done('blocked: never connected');
+  setTimeout(() => done('no answer within 5 s'), 5000);
+})"""
+
 def sha(b): return hashlib.sha256(b).hexdigest()
 def sums():
     return {l.split()[1]: l.split()[0] for l in (SITE / "SHA256SUMS.txt").read_text().splitlines()}
@@ -158,7 +167,7 @@ def test_portable(p):
     blocked = pg.evaluate("""async () => {
       const r = {};
       try { await fetch('https://example.com/upload', {method:'POST', body:'x'}); r.fetch = 'SENT'; } catch (e) { r.fetch = 'blocked'; }
-      try { const ws = new WebSocket('wss://example.com'); r.ws = 'opened'; } catch (e) { r.ws = 'blocked'; }
+      r.ws = await (""" + WS_PROBE + """)('wss://example.com');
       r.beacon = navigator.sendBeacon('https://example.com/b', 'x') ? 'queued' : 'blocked';
       const img = new Image(); img.src = 'https://example.com/pixel.png?d=secret';
       await new Promise(res => setTimeout(res, 800));
@@ -169,7 +178,7 @@ def test_portable(p):
     n_connect = sum(1 for v in viol if v.startswith("connect-src"))
     beacon_ok = blocked["beacon"] == "blocked" or n_connect >= 2  # sendBeacon may report 'queued' and be blocked afterwards
     check("beacon + image-pixel exfiltration blocked", beacon_ok and any(v.startswith("img-src") for v in viol), "; ".join(viol))
-    check("WebSocket blocked", blocked["ws"] == "blocked" or any(v.startswith("connect-src") and "wss:" in v for v in viol) or n_connect >= 3, blocked["ws"])
+    check("WebSocket blocked", blocked["ws"].startswith("blocked"), blocked["ws"])
     injected = pg.evaluate("""() => { const s = document.createElement('script'); s.textContent = 'window.__pwned = 1'; document.body.appendChild(s); return !!window.__pwned; }""")
     check("injected inline script does not run", injected is False)
     check("no page errors", not errors, "; ".join(errors[:3]))

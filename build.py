@@ -12,7 +12,7 @@ and Cloudflare Pages, so the checksums on the page always match the release.
 
 Output (dist/):
   site/                         web root, deploy as-is (Cloudflare Pages or Caddy)
-    index.html                  download page (no scripts)
+    index.html                  download page (two inline scripts, pinned by hash in the headers)
     app/index.html              the tool  == the HTML inside the release ZIP (same bytes)
     app/sw.js, app/manifest.webmanifest, app/icons/*
     download/blur-faces-vX.Y.Z.zip   (only without release mode)

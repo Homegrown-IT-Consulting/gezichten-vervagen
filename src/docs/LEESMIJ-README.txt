@@ -23,6 +23,9 @@ GEBRUIK IN HET KORT
   02 Beoordelen  Klik op de gezichten die vervaagd moeten worden.
                  "Per foto": sleep een kader om een gemist gezicht toe te voegen;
                  een kader weghalen kan met de x of de Delete-toets.
+                 Ctrl+Z (Mac: Cmd+Z) maakt een wijziging ongedaan. "Opnieuw zoeken"
+                 past een andere grondigheid of gevoeligheid toe; een foto kun je
+                 uit de set verwijderen.
   03 Exporteren  Sla de nieuwe foto's op. Je originelen blijven onaangeroerd.
                  Met "Sessie opslaan" ga je later verder (het sessiebestand bevat
                  alleen bestandsnamen en coördinaten, geen foto's).
@@ -80,6 +83,8 @@ QUICK GUIDE
   02 Review   Click the faces to blur.
               "Per photo": drag a box to add a missed face; remove a box with
               its x or the Delete key.
+              Ctrl+Z (Mac: Cmd+Z) undoes a change. "Search again" applies another
+              thoroughness or sensitivity; a photo can be removed from the set.
   03 Export   Save the new photos. Your originals stay untouched.
               "Save session" lets you continue later (the session file holds
               only file names and coordinates, no photos).

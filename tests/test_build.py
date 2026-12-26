@@ -187,6 +187,13 @@ class RepoHygiene(unittest.TestCase):
             sandbox = [k.value for k in call.keywords if k.arg == "chromium_sandbox"]
             self.assertTrue(sandbox and ast.literal_eval(sandbox[0]) is True, f"line {call.lineno}: chromium_sandbox=True missing")
 
+    def test_docs_do_not_claim_a_scriptless_download_page(self):
+        # the download page has two hash-pinned scripts
+        deploy = (ROOT / "docs/DEPLOY.md").read_text(encoding="utf-8")
+        self.assertNotIn("no JavaScript", deploy)
+        self.assertNotIn("without any script permission", deploy)
+        self.assertNotIn("(no scripts)", build.__doc__)
+
     def test_readme_states_no_version(self):
         # VERSION and CHANGELOG.md are the only places for it: a number in the README goes stale
         self.assertNotRegex((ROOT / "README.md").read_text(encoding="utf-8"), r"\d+\.\d+\.\d+")
