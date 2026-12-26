@@ -25,8 +25,9 @@ newest released changelog block.
 
 ## Day to day
 
-1. Change the tool or the site. Add one bullet per user-visible change under `## Unreleased` in `CHANGELOG.md`
+1. Change the tool or the site. Add one bullet per user-visible tool change under `## Unreleased` in `CHANGELOG.md`
    (`### nl` and `### en` required, `### de` falls back to en). Create the block if it is not there.
+   Landing-only changes need no changelog entry.
 2. Open a pull request. CI runs `release.py check`, the unit tests and `build.py` (no deploy).
 3. Merge to `main`. The site is deployed to Cloudflare Pages **only if** the GitHub Release for the current `VERSION`
    exists (the download button points at the release asset and must never 404). Otherwise CI prints a notice and
