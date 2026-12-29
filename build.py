@@ -284,6 +284,8 @@ def main():
         shutil.copy(zip_path, site / "download" / zip_name)
         download_href, release_url = f"download/{zip_name}", None
 
+    shutil.copy(SRC / "site/share-v1.jpg", site / "share-v1.jpg")
+
     # 4. install-as-app files
     for f in (SRC / "icons").glob("*"):
         if f.suffix in (".png", ".svg"):
