@@ -24,12 +24,11 @@ Always deploy the site and the server config of the same build together. A misma
 ## 2a. GitHub Releases + Cloudflare Pages (recommended)
 
 Releases are built **once**, by GitHub Actions (`.github/workflows/release.yml`), started from the Actions tab
-(*Run workflow*, which also bumps `VERSION`, rolls the changelog and tags) or by pushing a version tag:
+(*Run workflow*, which also bumps `VERSION`, rolls the changelog and tags). Pushing a tag does not start a release.
 
 ```
-Run workflow (bump) ─┐
-git tag v0.3.0  ─────┴▶ GitHub Actions: build.py ──┬──▶ GitHub Release   (ZIP + SHA256SUMS.txt, provenance attestation)
-                                                     └──▶ Cloudflare Pages (dist/site; download button → release asset)
+Run workflow (bump) ──▶ GitHub Actions: build.py ──┬──▶ GitHub Release   (ZIP + SHA256SUMS.txt, provenance attestation)
+                                                   └──▶ Cloudflare Pages (dist/site; download button → release asset)
 ```
 
 Same bytes in both places, so the checksums on the download page always match the release. A push to `main` runs
@@ -69,8 +68,7 @@ notice. Pull requests only test and build. Step by step: `docs/RELEASING.md`.
 3. **Actions → Release → Run workflow** on `main` (leave `tag` empty): `bump` = patch / minor / major (or an explicit
    `version`; `current` releases the `VERSION` already committed). The workflow commits "Release vX.Y.Z", tags it,
    builds, attests, publishes the GitHub Release, deploys the site and compares the live `/app/` with the build.
-   Alternative without the bump: bump `VERSION` + changelog yourself, commit, then
-   `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+   Alternative: bump `VERSION` + changelog yourself in a PR, merge it, then run the workflow with `current`.
 4. The workflow stops (changing nothing) if the variables or secrets are missing, and if the tag and `VERSION` differ.
    To redeploy only the site of an existing release, or to finish a release that stopped half-way, run it with
    `tag` = `vX.Y.Z`.
