@@ -22,7 +22,7 @@ docs/DEPLOY.md            releasing and hosting (Cloudflare Pages or Caddy), ope
 docs/TESTPLAN.md          manual cross-browser / cross-OS checklist
 ```
 
-Releases: push a tag `vX.Y.Z` (equal to `VERSION`); `.github/workflows/release.yml` builds once and publishes to
+Releases: Actions > **Release** > Run workflow; `.github/workflows/release.yml` builds once and publishes to
 GitHub Releases and Cloudflare Pages. Setup: `docs/DEPLOY.md` §2a.
 
 ```bash
